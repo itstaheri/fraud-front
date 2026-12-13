@@ -1,0 +1,5 @@
+:80 {
+    root * /usr/share/app-static/browser
+    try_files {path} {path}/ /index.html
+    file_server
+}

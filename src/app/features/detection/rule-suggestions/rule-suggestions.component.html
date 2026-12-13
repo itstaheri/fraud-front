@@ -1,0 +1,137 @@
+<div class="suggestions">
+
+  <div class="note">
+    سیستم برای هر گروه، روی ستون‌های روزانه‌ی موتور قانون، آستانه‌ای <strong>نسبت به هم‌گروه‌ها</strong> پیشنهاد می‌دهد
+    (صدک ۹۹ همان گروه؛ اگر هشدار زیادی بسازد سخت‌گیرانه‌تر). فقط وقتی پیشنهاد می‌شود که با آستانه‌ی کل {{ entityTitle }}‌ها فرق معنی‌دار داشته باشد.
+    سیستم از تصمیم‌های شما (پذیرش، رد و دلیل رد) و دقت واقعی قانون‌های ساخته‌شده یاد می‌گیرد و پیشنهادهای بعدی را بر همان اساس تنظیم و رتبه‌بندی می‌کند.
+    ساخت قانون و سناریو با همان روال تأیید دونفره‌ی صفحه‌ی قانون‌ها و سناریوها انجام می‌شود.
+  </div>
+
+  <div class="toolbar">
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="onlyOpen" (change)="load()"> فقط جدید و در جریان
+    </label>
+    <span class="muted">{{ total }} پیشنهاد</span>
+  </div>
+
+  <!-- ساخت سناریو -->
+  <div class="panel" *ngIf="scenarioFor">
+    <div class="panel-title">ساخت سناریو: {{ scenarioFor.conditionText }}</div>
+    <div class="panel-fields">
+      <div class="field">
+        <label>کد AML</label>
+        <app-multi-select-dropdown
+          [options]="amlOptions"
+          [formControl]="amlControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+      </div>
+      <div class="field small">
+        <label>شدت هشدار</label>
+        <app-multi-select-dropdown
+          [options]="severityOptions"
+          [formControl]="severityControl"
+          placeholder="انتخاب کنید"
+          [searchable]="false"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+      </div>
+      <div class="panel-actions">
+        <button type="button" class="btn-primary" (click)="createScenario()" [disabled]="busyId === scenarioFor.id">ساخت و ارسال برای تأیید</button>
+        <button type="button" class="btn-small" (click)="scenarioFor = null">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty" *ngIf="loading">در حال بارگذاری...</div>
+  <div class="empty" *ngIf="!loading && rows.length === 0">
+    پیشنهادی نیست. پیشنهادها بعد از هر خوشه‌بندی موفق ساخته می‌شوند
+    (یا دستی: python -m clustering.main suggest).
+  </div>
+
+  <div class="cards" *ngIf="!loading && rows.length > 0">
+    <div class="card" *ngFor="let r of rows" [style.border-right-color]="color(r.clusterNo)">
+      <div class="card-head">
+        <span class="cluster-no" [style.background]="color(r.clusterNo)">{{ r.clusterNo }}</span>
+        <div class="title">
+          <div class="condition">{{ r.conditionText }}</div>
+          <div class="sub">{{ r.clusterTitle }} — {{ r.featureTitle }}</div>
+        </div>
+        <span class="badge" [ngClass]="statusClass(r)">{{ r.statusTitle }}</span>
+      </div>
+
+      <div class="why">{{ r.whyText }}</div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="m-title">هشدار تقریبی در روز</span>
+          <span class="m-value" dir="ltr">{{ r.estDailyHits ?? '—' }}</span>
+        </div>
+        <div class="metric">
+          <span class="m-title">اعضای گروه که در ۳۰ روز برقرار بوده‌اند</span>
+          <span class="m-value" dir="ltr">{{ r.hitMemberPercent ?? '—' }}%</span>
+        </div>
+        <div class="metric">
+          <span class="m-title">Lift با برچسب‌ها</span>
+          <span class="m-value"><span class="badge" [ngClass]="liftClass(r)" dir="ltr">{{ r.lift !== null ? r.lift + '×' : 'برچسب کافی نیست' }}</span></span>
+        </div>
+        <div class="metric" *ngIf="r.labeledHitCount">
+          <span class="m-title">برچسب‌دار / تخلف</span>
+          <span class="m-value" dir="ltr">{{ r.labeledHitCount }} / {{ r.violationHitCount }}</span>
+        </div>
+      </div>
+
+      <div class="progress" *ngIf="r.clusterRuleCode || r.thresholdRuleCode || r.scenarioCode">
+        <span *ngIf="r.clusterRuleCode">قانون گروه <code>{{ r.clusterRuleCode }}</code>: <strong>{{ r.clusterRuleStatusTitle ?? '—' }}</strong></span>
+        <span *ngIf="r.thresholdRuleCode">قانون آستانه <code>{{ r.thresholdRuleCode }}</code>: <strong>{{ r.thresholdRuleStatusTitle ?? '—' }}</strong></span>
+        <span *ngIf="r.scenarioCode">سناریو <code>{{ r.scenarioCode }}</code>: <strong>{{ r.scenarioStatusTitle ?? '—' }}</strong></span>
+      </div>
+      <div class="learn-note" *ngIf="r.learnNote">
+        <mat-icon>psychology</mat-icon>
+        <span>{{ r.learnNote }}</span>
+      </div>
+      <div class="reject-reason" *ngIf="r.rejectReasonTitle || r.rejectReason">
+        دلیل رد: {{ r.rejectReasonTitle }}<span *ngIf="r.rejectReasonTitle && r.rejectReason"> — </span>{{ r.rejectReason }}
+      </div>
+
+      <div class="actions">
+        <ng-container [ngSwitch]="r.nextAction">
+          <button *ngSwitchCase="'draft-rules'" type="button" class="btn-primary" (click)="draftRules(r)" [disabled]="busyId === r.id">
+            <mat-icon>playlist_add</mat-icon> ساخت پیش‌نویس قانون‌ها
+          </button>
+          <button *ngSwitchCase="'create-scenario'" type="button" class="btn-primary" (click)="openScenario(r)" [disabled]="busyId === r.id">
+            <mat-icon>device_hub</mat-icon> ساخت سناریو
+          </button>
+          <span *ngSwitchDefault class="muted">{{ r.nextActionTitle }}</span>
+        </ng-container>
+
+        <ng-container *ngIf="r.status === 1">
+          <button *ngIf="rejectFor !== r.id" type="button" class="btn-small" (click)="openReject(r)">رد</button>
+          <div *ngIf="rejectFor === r.id" class="reject-box">
+            <div class="reject-fields">
+              <app-multi-select-dropdown
+                [options]="rejectReasonOptions"
+                [formControl]="rejectReasonControl"
+                placeholder="دلیل رد"
+                [searchable]="false"
+                [showSelectAll]="false"
+                [mode]="'single'">
+              </app-multi-select-dropdown>
+              <input type="text" [(ngModel)]="rejectReason" maxlength="500"
+                     [placeholder]="selectedRejectReason?.needsText ? 'توضیح (الزامی)' : 'توضیح (اختیاری)'">
+              <button type="button" class="btn-small danger" (click)="confirmReject(r)" [disabled]="!canConfirmReject(r)">ثبت رد</button>
+              <button type="button" class="btn-small" (click)="rejectFor = null">انصراف</button>
+            </div>
+            <div class="reject-effect" *ngIf="selectedRejectReason">
+              <mat-icon>info</mat-icon> {{ selectedRejectReason.effectText }}
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

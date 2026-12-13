@@ -1,0 +1,425 @@
+// ============================================
+// متغیرهای رنگی و پایه
+// ============================================
+$primary-color: #3b82f6;
+$primary-dark: #2563eb;
+$primary-light: #60a5fa;
+$gradient-start: #3b82f6;
+$gradient-end: #8b5cf6;
+
+$success-color: #10b981;
+$success-dark: #059669;
+$success-bg: #ecfdf5;
+$success-gradient-start: #10b981;
+$success-gradient-end: #06b6d4;
+
+$info-color: #0ea5e9;
+$info-bg: #f0f9ff;
+
+$warning-color: #f59e0b;
+$danger-color: #ef4444;
+
+$bg-light: #f8fafc;
+$bg-white: #ffffff;
+$border-color: #e2e8f0;
+$border-light: #f1f5f9;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$text-muted: #94a3b8;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 12px 28px rgba(16, 185, 129, 0.15);
+$shadow-success: 0 8px 24px rgba(16, 185, 129, 0.4);
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ============================================
+// کانتینر اصلی دیالوگ
+// ============================================
+.dialog {
+  padding: 28px;
+  direction: rtl;
+  color: $text-primary;
+  width: 100%;
+
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: visible;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 20px;
+  animation: fadeSlideIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+
+  // ============================================
+  // هدر عنوان
+  // ============================================
+  h3 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.9;
+    margin: 0 0 20px 0;
+    padding: 18px 24px 18px 64px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.08));
+    border-radius: 16px;
+    color: $text-primary;
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    border-right: 4px solid $success-color;
+    box-shadow: $shadow-sm;
+
+    // آیکون بازرسی
+    &::before {
+      content: '🔍';
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 26px;
+      filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.45));
+      animation: searchPulse 3s ease-in-out infinite;
+    }
+  }
+
+  // ============================================
+  // جعبه اطلاع‌رسانی
+  // ============================================
+  .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-right: 4px solid $success-color;
+    border-radius: 12px;
+    color: $text-primary;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.9;
+    position: relative;
+    animation: fadeSlideIn 0.4s ease-out;
+    box-shadow: $shadow-sm;
+
+    &::before {
+      content: '📨';
+      font-size: 20px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 3px rgba(16, 185, 129, 0.4));
+    }
+
+    // برجسته کردن عدد هشدارها
+    strong,
+    b {
+      color: $success-dark;
+      font-weight: 700;
+    }
+  }
+
+  // ============================================
+  // فرم
+  // ============================================
+  form {
+    display: block;
+  }
+
+ 
+
+  // ============================================
+  // لیبل سفارشی
+  // ============================================
+  .custom-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: $text-secondary;
+    transition: $transition;
+    position: relative;
+
+    // علامت الزام‌آوری
+    &::after {
+      content: '*';
+      color: $danger-color;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      margin-right: 2px;
+      animation: requiredBlink 2s ease-in-out infinite;
+    }
+  }
+
+ 
+  // ============================================
+  // دکمه‌ها
+  // ============================================
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 24px;
+    margin-top: 12px;
+    border-top: 2px solid $border-light;
+    position: relative;
+    z-index: 1;
+
+    .btn {
+      padding: 12px 34px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: $transition;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+
+      // ============================================
+      // دکمه انصراف
+      // ============================================
+      &.btn-secondary {
+        background: $bg-white;
+        border: 2px solid $border-color;
+        color: $text-secondary;
+        box-shadow: $shadow-sm;
+
+        &::before {
+          content: '✕';
+          font-size: 13px;
+          font-weight: 700;
+          transition: $transition;
+        }
+
+        &:hover {
+          background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));
+          color: $primary-dark;
+          border-color: $primary-color;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 18px rgba(59, 130, 246, 0.2);
+
+          &::before {
+            transform: rotate(90deg);
+            color: $primary-color;
+          }
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      // ============================================
+      // دکمه شروع فرایند (success)
+      // ============================================
+      &.btn-primary {
+        background: linear-gradient(135deg, $success-gradient-start, $success-gradient-end);
+        color: white;
+        box-shadow: $shadow-success;
+
+        &::before {
+          content: '▶';
+          font-size: 12px;
+          font-weight: 900;
+          transition: $transition;
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+          transition: left 0.5s ease;
+          pointer-events: none;
+        }
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 28px rgba(16, 185, 129, 0.5);
+
+          &::before {
+            transform: translateX(-3px);
+          }
+
+          &::after {
+            left: 100%;
+          }
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+          box-shadow: $shadow-success;
+        }
+
+        &:disabled {
+          background: linear-gradient(135deg, #6ee7b7, #67e8f9);
+          cursor: not-allowed;
+          box-shadow: none;
+          opacity: 0.7;
+
+          &::before {
+            content: '⏳';
+            animation: spin 1s linear infinite;
+          }
+        }
+      }
+    }
+  }
+}
+
+// ============================================
+// انیمیشن‌ها
+// ============================================
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes searchPulse {
+  0%, 100% {
+    transform: translateY(-50%) scale(1) rotate(0deg);
+    filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.45));
+  }
+  50% {
+    transform: translateY(-50%) scale(1.1) rotate(-8deg);
+    filter: drop-shadow(0 4px 12px rgba(16, 185, 129, 0.7));
+  }
+}
+
+@keyframes requiredBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================
+// اسکرول‌بار سفارشی دیالوگ
+// ============================================
+.dialog {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $border-light;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, $success-gradient-start, $success-gradient-end);
+    border-radius: 10px;
+    border: 2px solid $border-light;
+
+    &:hover {
+      background: linear-gradient(180deg, $success-dark, $success-gradient-end);
+    }
+  }
+}
+
+// ============================================
+// ریسپانسیو
+// ============================================
+@media (max-width: 600px) {
+  .dialog {
+    min-width: auto;
+    max-width: 100%;
+    padding: 18px;
+    border-radius: 16px;
+
+    h3 {
+      font-size: 14px;
+      padding: 14px 46px 14px 16px;
+      line-height: 1.8;
+
+      &::before {
+        left: 12px;
+        font-size: 20px;
+      }
+    }
+
+    .info-box {
+      font-size: 12.5px;
+      padding: 12px 14px;
+    }
+
+    // ستون‌ها در موبایل تمام عرض
+    .col-md-6 {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+
+    .custom-label {
+      font-size: 13px;
+    }
+
+    .form-group .form-control {
+      font-size: 13px;
+      padding: 12px 14px;
+      min-height: 80px;
+    }
+
+    .form-group app-persian-datetime-picker ::ng-deep input {
+      font-size: 13px !important;
+      padding: 12px 14px !important;
+    }
+
+    .dialog-actions {
+      flex-direction: column-reverse;
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// ============================================
+// پشتیبانی از حالت کاهش انیمیشن
+// ============================================
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog h3::before,
+  .dialog .info-box,
+  .dialog .custom-label::after,
+  .dialog .form-group .text-danger,
+  .dialog .btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.preview{
+  padding: 20px;
+}

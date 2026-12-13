@@ -1,0 +1,304 @@
+<div class="page-header">
+  <h2>{{ title }}</h2>
+  <div class="run-picker entity-picker" *ngIf="entities.length > 1">
+    <app-multi-select-dropdown
+      [options]="entityOptions"
+      [formControl]="entityControl"
+      placeholder="موجودیت"
+      [searchable]="false"
+      [showSelectAll]="false"
+      [mode]="'single'">
+    </app-multi-select-dropdown>
+  </div>
+  <div class="run-picker">
+    <app-multi-select-dropdown
+      [options]="runOptions"
+      [formControl]="runControl"
+      placeholder="اجرای فعال"
+      [searchable]="false"
+      [showSelectAll]="false"
+      [mode]="'single'">
+    </app-multi-select-dropdown>
+  </div>
+</div>
+
+<div class="intro">
+  {{ entityTitle }}‌ها هر هفته بر اساس <strong>رفتار ۳۰ روز اخیرشان</strong> گروه‌بندی می‌شوند.
+  اعضای یک گروه شبیه هم رفتار می‌کنند. ستون‌های توصیفی (مثل صنف و استان) فقط برای شناختن گروه نمایش داده می‌شوند.
+</div>
+
+<div class="empty-state" *ngIf="loading && !data">در حال بارگذاری...</div>
+
+<div class="empty-state" *ngIf="!loading && !data">
+  <mat-icon>bubble_chart</mat-icon>
+  <div>هنوز هیچ گروه‌بندی فعالی وجود ندارد.</div>
+  <small>ابتدا خلاصه‌ی رفتار ساخته شود و سرویس خوشه‌بندی اجرا شود.</small>
+</div>
+
+<ng-container *ngIf="data && run">
+
+  <!-- ==================== خلاصه‌ی اجرا ==================== -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-title">تاریخ داده</div>
+      <div class="kpi-value" dir="ltr">{{ run.shamsiSnapshotDate }}</div>
+      <div class="kpi-hint">رفتار {{ run.windowDays }} روز منتهی به این تاریخ</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">تعداد گروه</div>
+      <div class="kpi-value">{{ run.clusterCount }}</div>
+      <div class="kpi-hint">بهترین تعداد را خود سیستم انتخاب کرده</div>
+    </div>
+    <div class="kpi" [ngClass]="'tone-' + qualityClass">
+      <div class="kpi-title">کیفیت گروه‌بندی</div>
+      <div class="kpi-value">{{ run.qualityTitle ?? '—' }} <small dir="ltr">{{ run.silhouette }}</small></div>
+      <div class="kpi-hint">چقدر گروه‌ها از هم جدا و داخل خودشان یکدست‌اند</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">{{ entityTitle }}‌های گروه‌بندی‌شده</div>
+      <div class="kpi-value">{{ run.terminalCount?.toLocaleString() }}</div>
+      <div class="kpi-hint">اعضای با روز فعال کمتر از حداقل وارد نمی‌شوند</div>
+    </div>
+    <div class="kpi clickable" [ngClass]="(run.changedTerminals ?? 0) > 0 ? 'tone-amber' : ''" (click)="openChanges(run.id)">
+      <div class="kpi-title">تغییر گروه نسبت به اجرای قبل</div>
+      <div class="kpi-value">{{ run.changedTerminals ?? '—' }}</div>
+      <div class="kpi-hint">چه کسی از کجا به کجا رفت و چرا؛ برای دیدن کلیک کنید</div>
+    </div>
+    <div class="kpi clickable" [ngClass]="(run.highAnomalyCount ?? 0) > 0 ? 'tone-red' : ''" (click)="openMembers(null, false, 95)">
+      <div class="kpi-title">{{ entityTitle }}‌های خیلی غیرعادی</div>
+      <div class="kpi-value">{{ run.highAnomalyCount ?? '—' }}</div>
+      <div class="kpi-hint">امتیاز ناهنجاری ۹۵ به بالا در گروه خودشان؛ برای دیدن کلیک کنید</div>
+    </div>
+    <div class="kpi" [ngClass]="run.isActive ? 'tone-green' : 'tone-gray'">
+      <div class="kpi-title">وضعیت</div>
+      <div class="kpi-value">{{ run.isActive ? 'فعال' : 'غیرفعال' }}</div>
+      <div class="kpi-hint">اجرای {{ run.id }} — {{ run.algorithm }} — {{ run.durationSeconds }} ثانیه — {{ run.featureCount }} شاخص</div>
+    </div>
+  </div>
+
+  <div class="skipped-note" *ngIf="run.skippedFeatures">
+    ⚠ شاخص‌هایی که در این اجرا وارد مدل نشدند: {{ run.skippedFeatures }}
+  </div>
+</ng-container>
+
+<div class="tabs">
+  <button type="button" class="tab" [class.active]="tab === 'clusters'" (click)="tab = 'clusters'" [disabled]="!data">گروه‌ها</button>
+  <button type="button" class="tab" [class.active]="tab === 'compare'" (click)="tab = 'compare'" [disabled]="!data">مقایسه‌ی شاخص‌ها</button>
+  <button type="button" class="tab" [class.active]="tab === 'changes'" (click)="openChanges(run?.id ?? null)" [disabled]="!data">تغییرات هفته</button>
+  <button type="button" class="tab" [class.active]="tab === 'snapshot'" (click)="tab = 'snapshot'">عکس گروه‌ها</button>
+  <button type="button" class="tab" [class.active]="tab === 'suggestions'" (click)="tab = 'suggestions'">قانون‌های پیشنهادی</button>
+  <button type="button" class="tab" [class.active]="tab === 'evaluation'" (click)="openEvaluation()" [disabled]="!data">سنجش با برچسب‌ها</button>
+  <button type="button" class="tab" [class.active]="tab === 'history'" (click)="tab = 'history'">سابقه‌ی اجراها</button>
+</div>
+
+<ng-container *ngIf="data && run">
+
+  <!-- ==================== کارت گروه‌ها ==================== -->
+  <div class="cluster-grid" *ngIf="tab === 'clusters'">
+    <div class="cluster-card" *ngFor="let c of clusters" [style.border-top-color]="color(c.clusterNo)">
+
+      <div class="card-head">
+        <span class="cluster-no" [style.background]="color(c.clusterNo)">{{ c.clusterNo }}</span>
+        <div class="card-title">
+          <div class="name">
+            {{ c.displayTitle }}
+            <button type="button" class="icon-btn" title="نام‌گذاری گروه" (click)="editTitle(c)"><mat-icon>edit</mat-icon></button>
+          </div>
+          <div class="sub" *ngIf="!c.title">هنوز نام‌گذاری نشده</div>
+        </div>
+        <span class="badge" [ngClass]="stabilityClass(c)">{{ c.stabilityTitle }}</span>
+      </div>
+
+      <div class="size">
+        <div class="size-text">
+          <strong>{{ c.memberCount.toLocaleString() }}</strong> {{ entityTitle }}
+          <span class="muted">({{ c.memberSharePercent }}٪ کل)</span>
+        </div>
+        <div class="bar"><div class="bar-fill" [style.width.%]="c.memberSharePercent" [style.background]="color(c.clusterNo)"></div></div>
+      </div>
+
+      <div class="auto-desc">{{ c.autoDescription }}</div>
+
+      <div class="section-title">ویژگی‌های اصلی نسبت به میانگین همه‌ی {{ entityTitle }}‌ها</div>
+      <div class="highlights">
+        <div class="hl" *ngFor="let h of highlights(c)" [class.up]="h.level > 0" [class.down]="h.level < 0">
+          <span class="arrow">{{ h.level > 0 ? (h.level > 1 ? '▲▲' : '▲') : (h.level < -1 ? '▼▼' : '▼') }}</span>
+          <span class="hl-title">{{ h.title }}</span>
+          <span class="hl-value" dir="ltr">{{ h.value }}</span>
+          <span class="hl-ratio" dir="ltr">{{ h.ratio }}</span>
+        </div>
+        <div class="muted small" *ngIf="highlights(c).length === 0">رفتار نزدیک به میانگین همه‌ی {{ entityTitle }}‌ها</div>
+      </div>
+
+      <div class="two-col" *ngIf="c.topValues.length">
+        <div *ngFor="let g of c.topValues">
+          <div class="section-title">{{ g.title }}‌های غالب</div>
+          <div class="share-row" *ngFor="let m of g.items">
+            <span class="share-title">{{ m.title }}</span>
+            <span class="share-bar"><span [style.width.%]="m.sharePercent" [style.background]="color(c.clusterNo)"></span></span>
+            <span class="share-value">{{ m.sharePercent }}٪</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <span class="anomaly-link" *ngIf="c.highAnomalyCount" (click)="openMembers(c, false, 95)"
+              title="امتیاز ناهنجاری ۹۵ به بالا">⚠ {{ c.highAnomalyCount }} خیلی غیرعادی</span>
+        <button type="button" class="btn-link" (click)="openMembers(c)">مشاهده‌ی {{ entityTitle }}‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== جدول مقایسه ==================== -->
+  <div class="compare" *ngIf="tab === 'compare'">
+    <div class="legend">
+      <span class="lg lvl-hi2">خیلی بیشتر از میانگین</span>
+      <span class="lg lvl-hi1">بیشتر</span>
+      <span class="lg">نزدیک میانگین</span>
+      <span class="lg lvl-lo1">کمتر</span>
+      <span class="lg lvl-lo2">خیلی کمتر</span>
+    </div>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th class="sticky">شاخص</th>
+            <th *ngFor="let c of clusters">
+              <span class="cluster-no small" [style.background]="color(c.clusterNo)">{{ c.clusterNo }}</span>
+              <div class="th-title">{{ c.displayTitle }}</div>
+              <div class="th-sub">{{ c.memberCount.toLocaleString() }} {{ entityTitle }}</div>
+            </th>
+            <th>میانگین همه</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let f of features">
+            <td class="sticky feature-cell">
+              <div class="f-title">{{ f.title }}</div>
+              <div class="f-hint">{{ f.hint }}</div>
+            </td>
+            <td *ngFor="let c of clusters" [ngClass]="cellClass(valueOf(c, f.column))"
+                [title]="valueOf(c, f.column)?.levelTitle + ' (' + (valueOf(c, f.column)?.ratioToOverall ?? '-') + '× میانگین)'">
+              <span dir="ltr">{{ format(valueOf(c, f.column)?.value, f.kind) }}</span>
+            </td>
+            <td class="overall"><span dir="ltr">{{ format(f.overallAverage, f.kind) }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== سنجش با برچسب‌ها ==================== -->
+  <div class="evaluation" *ngIf="tab === 'evaluation'">
+    <div class="note">
+      برچسب = نتیجه‌ی واقعی: تصمیم مدیر در بازرسی (تأیید و اصلاح اقدام = تخلف ، رد = بدون تخلف) یا بستن هشدار.
+      اینجا دیده می‌شود {{ entityTitle }}‌هایی که سیستم «غیرعادی» دانسته، واقعاً بیشتر تخلف داشته‌اند یا نه.
+      <strong>Lift</strong> یعنی نرخ تخلف آن دسته چند برابر میانگین است (۱ = فرقی ندارد).
+    </div>
+
+    <div class="eval-toolbar">
+      <button type="button" class="btn-link" (click)="rebuildLabels()" [disabled]="labelsBuilding">
+        {{ labelsBuilding ? 'در حال به‌روزرسانی...' : 'به‌روزرسانی برچسب‌ها' }}
+      </button>
+    </div>
+
+    <div class="empty-state" *ngIf="evaluationLoading">در حال محاسبه...</div>
+
+    <ng-container *ngIf="!evaluationLoading && evaluation">
+      <div class="eval-summary">
+        <div class="eval-kpi">
+          <div class="kpi-title">{{ entityTitle }}‌های برچسب‌دار در این گروه‌بندی</div>
+          <div class="kpi-value">{{ evaluation.labeledCount.toLocaleString() }}</div>
+        </div>
+        <div class="eval-kpi">
+          <div class="kpi-title">نرخ تخلف کل (مبنا)</div>
+          <div class="kpi-value" dir="ltr">{{ evaluation.overallViolationPercent ?? '—' }}%</div>
+        </div>
+        <div class="eval-text">{{ evaluation.summary }}</div>
+      </div>
+
+      <div class="section-title">بر اساس امتیاز ناهنجاری</div>
+      <table class="eval-table">
+        <thead>
+          <tr><th>دسته</th><th>{{ entityTitle }}</th><th>برچسب‌دار</th><th>تخلف</th><th>نرخ تخلف</th><th>Lift</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of evaluation.scoreBuckets" [class.unreliable]="!r.isReliable">
+            <td>{{ r.title }}</td>
+            <td dir="ltr">{{ r.terminalCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.labeledCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.violationCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.violationPercent !== null ? r.violationPercent + '%' : '—' }}</td>
+            <td class="lift-cell">
+              <span class="lift-bar"><span [ngClass]="liftClass(r)" [style.width.%]="liftWidth(r)"></span></span>
+              <span dir="ltr">{{ r.lift !== null ? r.lift + '×' : '—' }}</span>
+              <small *ngIf="!r.isReliable" class="muted">کم‌داده</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">بر اساس گروه رفتاری (پرتخلف‌ترین اول)</div>
+      <table class="eval-table">
+        <thead>
+          <tr><th>گروه</th><th>{{ entityTitle }}</th><th>برچسب‌دار</th><th>تخلف</th><th>نرخ تخلف</th><th>Lift</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of evaluation.clusters" [class.unreliable]="!r.isReliable">
+            <td><span class="cluster-no small" [style.background]="color(r.key)">{{ r.key }}</span> {{ r.title }}</td>
+            <td dir="ltr">{{ r.terminalCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.labeledCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.violationCount.toLocaleString() }}</td>
+            <td dir="ltr">{{ r.violationPercent !== null ? r.violationPercent + '%' : '—' }}</td>
+            <td class="lift-cell">
+              <span class="lift-bar"><span [ngClass]="liftClass(r)" [style.width.%]="liftWidth(r)"></span></span>
+              <span dir="ltr">{{ r.lift !== null ? r.lift + '×' : '—' }}</span>
+              <small *ngIf="!r.isReliable" class="muted">کم‌داده</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </ng-container>
+
+    <div class="empty-state" *ngIf="!evaluationLoading && !evaluation">
+      <div>نتیجه‌ای برای سنجش نیست.</div>
+      <small>برچسب‌ها را به‌روزرسانی کنید.</small>
+    </div>
+  </div>
+
+</ng-container>
+
+<!-- ==================== تغییرات هفته: مقایسه با هفته‌های قبل ==================== -->
+<div *ngIf="tab === 'changes'">
+  <app-cluster-changes [entityId]="entityId" [entityTitle]="entityTitle" [runs]="runs" [runId]="changesRunId"></app-cluster-changes>
+</div>
+
+<!-- ==================== عکس گروه‌ها: گروه‌بندی هر هفته با انتخاب تاریخ اجرا ==================== -->
+<div *ngIf="tab === 'snapshot'">
+  <app-cluster-snapshot [entityId]="entityId" [entityTitle]="entityTitle" [runs]="runs" (openChanges)="openChanges($event)"></app-cluster-snapshot>
+</div>
+
+<!-- ==================== قانون‌های پیشنهادی (بدون اجرای فعال هم پیشنهادهای در جریان دیده می‌شوند) ==================== -->
+<div *ngIf="tab === 'suggestions'">
+  <app-rule-suggestions [entityId]="entityId" [entityTitle]="entityTitle"></app-rule-suggestions>
+</div>
+
+<!-- ==================== سابقه‌ی اجراها (بدون اجرای فعال هم قابل دیدن است؛ مثلاً برای دیدن خطا) ==================== -->
+<ng-container>
+  <div *ngIf="tab === 'history'">
+    <div class="note">
+      هر هفته یک اجرا ثبت می‌شود. اگر کیفیت اجرای جدید کافی نباشد، ذخیره می‌شود ولی گروه‌بندی قبلی فعال می‌ماند.
+      شماره‌ی گروه‌ها بین اجراها ثابت نگه داشته می‌شود و نام‌ها منتقل می‌شوند.
+    </div>
+    <app-sleek-table
+        [columns]="runColumns"
+        [data]="runs"
+        [enableRowSelection]="false"
+        [ShowStandardReportingFormat]="false"
+        [enableHorizontalScroll]="true"
+        (loadMore)="onRunsLoadMore()"
+        (sortChange)="onRunsSort($event)">
+    </app-sleek-table>
+  </div>
+
+</ng-container>

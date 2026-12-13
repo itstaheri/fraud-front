@@ -1,0 +1,561 @@
+$primary-color: #3b82f6;
+$primary-dark: #2563eb;
+$gradient-start: #3b82f6;
+$gradient-end: #8b5cf6;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+$danger-color: #ef4444;
+$purple-color: #8b5cf6;
+$bg-light: #f8fafc;
+$border-color: #e2e8f0;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+$shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+:host {
+  display: block;
+  direction: rtl;
+  color: $text-primary;
+}
+
+/* ==================== هدر و فیلتر ==================== */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .range-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: $primary-dark;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.08));
+    border: 1px solid rgba(59, 130, 246, 0.2);
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.preset-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 20px;
+
+  .preset-caption {
+    font-size: 13px;
+    color: $text-secondary;
+  }
+
+  .preset {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 2px solid $border-color;
+    background: white;
+    color: $text-primary;
+    font-size: 13px;
+    cursor: pointer;
+    transition: $transition;
+
+    &:hover:not(:disabled) {
+      border-color: $primary-color;
+      color: $primary-color;
+    }
+
+    &.active {
+      color: white;
+      border-color: transparent;
+      background: linear-gradient(135deg, $gradient-start, $gradient-end);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}
+
+/* ==================== کارت‌های شاخص ==================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  --tone: #{$primary-color};
+  --tone-bg: rgba(59, 130, 246, 0.1);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  box-shadow: $shadow-sm;
+  border-top: 4px solid var(--tone);
+  transition: $transition;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+
+  &.tone-blue   { --tone: #{$primary-color}; --tone-bg: rgba(59, 130, 246, 0.1); }
+  &.tone-purple { --tone: #{$purple-color};  --tone-bg: rgba(139, 92, 246, 0.1); }
+  &.tone-green  { --tone: #{$success-color}; --tone-bg: rgba(16, 185, 129, 0.1); }
+  &.tone-amber  { --tone: #{$warning-color}; --tone-bg: rgba(245, 158, 11, 0.12); }
+  &.tone-red    { --tone: #{$danger-color};  --tone-bg: rgba(239, 68, 68, 0.1); }
+  &.tone-gray   { --tone: #{$text-secondary}; --tone-bg: rgba(100, 116, 139, 0.1); }
+
+  .kpi-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--tone);
+    background: var(--tone-bg);
+  }
+
+  .kpi-body {
+    min-width: 0;
+  }
+
+  .kpi-title {
+    font-size: 13px;
+    color: $text-secondary;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $text-primary;
+    direction: ltr;
+    text-align: right;
+  }
+
+  .kpi-hint {
+    margin-top: 4px;
+    font-size: 12px;
+    color: $text-secondary;
+  }
+}
+
+/* ==================== پنل‌ها ==================== */
+.panel {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  box-shadow: $shadow-sm;
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  .panel-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+
+    mat-icon {
+      color: $primary-color;
+    }
+  }
+
+  .panel-total {
+    min-width: 36px;
+    padding: 2px 12px;
+    border-radius: 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: $primary-dark;
+    background: rgba(59, 130, 246, 0.1);
+  }
+
+  .panel-link {
+    font-size: 13px;
+    color: $primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.panel-note {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  color: $text-secondary;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+
+  .panel {
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==================== نمودار روند ==================== */
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: $text-secondary;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+
+  &.hits { background: rgba(59, 130, 246, 0.35); }
+  &.new  { background: $purple-color; }
+}
+
+.trend-chart {
+  display: flex;
+  gap: 8px;
+  height: 240px;
+  direction: ltr;
+
+  .trend-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    font-size: 11px;
+    color: $text-secondary;
+    text-align: right;
+    min-width: 32px;
+  }
+
+  .trend-bars {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    overflow-x: auto;
+  }
+
+  .trend-col {
+    flex: 1 1 0;
+    min-width: 6px;
+    display: flex;
+    flex-direction: column;
+    cursor: default;
+
+    &:hover .bar.hits {
+      background: rgba(59, 130, 246, 0.6);
+    }
+  }
+
+  .bar-area {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid $border-color;
+  }
+
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: $transition;
+
+    &.hits {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      background: rgba(59, 130, 246, 0.35);
+      min-height: 1px;
+    }
+
+    &.new {
+      background: linear-gradient(180deg, $gradient-end, $gradient-start);
+    }
+  }
+
+  .bar-label {
+    height: 22px;
+    line-height: 22px;
+    font-size: 10px;
+    color: $text-secondary;
+    text-align: center;
+    white-space: nowrap;
+    overflow: visible;
+  }
+}
+
+/* ==================== نمودار افقی توزیع ==================== */
+.hbar-row {
+  margin-bottom: 12px;
+
+  .hbar-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .hbar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hbar-value {
+    font-weight: 600;
+
+    small {
+      font-weight: 400;
+      color: $text-secondary;
+    }
+  }
+
+  .hbar-track {
+    height: 8px;
+    border-radius: 8px;
+    background: $bg-light;
+    overflow: hidden;
+  }
+
+  .hbar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.6s ease;
+  }
+}
+
+/* ==================== پوشش AML ==================== */
+.coverage-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+
+  .coverage-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.15);
+    overflow: hidden;
+  }
+
+  .coverage-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, $success-color, #14b8a6);
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: $text-secondary;
+  cursor: pointer;
+}
+
+/* ==================== جدول‌ها ==================== */
+.table-wrap {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+
+  &.tall {
+    max-height: 420px;
+  }
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 8px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    background: linear-gradient(135deg, #eef4ff, #f3efff);
+    border-bottom: 1px solid $border-color;
+  }
+
+  td {
+    padding: 8px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid $border-color;
+  }
+
+  tbody tr {
+    transition: $transition;
+
+    &:hover {
+      background: $bg-light;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+
+    &.inactive {
+      opacity: 0.6;
+    }
+
+    &.uncovered td {
+      background: rgba(239, 68, 68, 0.04);
+    }
+
+    &.failed td {
+      background: rgba(239, 68, 68, 0.05);
+    }
+  }
+
+  .text-start {
+    text-align: right;
+  }
+
+  .ltr {
+    direction: ltr;
+  }
+
+  .strong {
+    font-weight: 700;
+  }
+
+  .muted {
+    color: $text-secondary;
+  }
+
+  .cell-title {
+    font-weight: 600;
+  }
+
+  .cell-sub {
+    display: block;
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  .link {
+    color: $primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 260px;
+  }
+}
+
+/* ==================== برچسب‌ها ==================== */
+.badge {
+  display: inline-block;
+  min-width: 28px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &.blue   { color: $primary-dark;  background: rgba(59, 130, 246, 0.12); }
+  &.purple { color: #7c3aed;        background: rgba(139, 92, 246, 0.12); }
+  &.green  { color: #059669;        background: rgba(16, 185, 129, 0.12); }
+  &.amber  { color: #b45309;        background: rgba(245, 158, 11, 0.15); }
+  &.red    { color: #dc2626;        background: rgba(239, 68, 68, 0.12); }
+  &.gray   { color: $text-secondary; background: rgba(100, 116, 139, 0.12); }
+}
+
+.empty-state {
+  padding: 32px 12px;
+  text-align: center;
+  color: $text-secondary;
+  font-size: 14px;
+
+  &.small {
+    padding: 16px 8px;
+    font-size: 13px;
+  }
+}

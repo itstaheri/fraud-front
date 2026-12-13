@@ -1,0 +1,50 @@
+<div class="dialog-container wide">
+  <h2 mat-dialog-title>
+{{ heading }}
+  </h2>
+
+  <mat-dialog-content>
+    <div class="info-box">
+      <span>💡</span>
+      <span>
+        ترتیب: غیرعادی‌ترین عضو اول. امتیاز ناهنجاری ۹۹ یعنی رفتار این {{ word }} از ۹۹٪ هم‌گروه‌هایش عجیب‌تر است.
+        «چرا غیرعادی است» شاخص‌هایی را نشان می‌دهد که بیشترین فاصله را با هم‌گروه‌ها دارند.
+        «تغییر گروه» یعنی هفته‌ی قبل در گروه دیگری بوده؛ نشانه‌ی تغییر رفتار.
+      </span>
+    </div>
+
+    <div class="filters">
+      <div class="form-field">
+        <label><span class="label-icon">🔎</span> {{ data.entity?.keyTitle ?? 'شناسه' }}</label>
+        <input type="text" [(ngModel)]="targetValue" (keyup.enter)="search()" placeholder="خالی = همه" dir="ltr">
+      </div>
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="onlyHighAnomaly" (change)="search()">
+        فقط خیلی غیرعادی (۹۵ به بالا)
+      </label>
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="onlyChanged" (change)="search()">
+        فقط {{ word }}‌هایی که گروهشان عوض شده
+      </label>
+      <button type="button" class="btn-search" (click)="search()">جستجو</button>
+      <span class="count" *ngIf="!loading">{{ total.toLocaleString() }} {{ word }}</span>
+    </div>
+
+    <div class="preview" *ngIf="loading">در حال دریافت...</div>
+
+    <app-sleek-table
+        *ngIf="!loading"
+        [columns]="columns"
+        [data]="rows"
+        [enableRowSelection]="false"
+        [ShowStandardReportingFormat]="false"
+        [enableHorizontalScroll]="true"
+        (loadMore)="onLoadMore()"
+        (sortChange)="onSortChange($event)">
+    </app-sleek-table>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" type="button" (click)="close()"><span class="btn-icon">✖️</span> بستن</button>
+  </mat-dialog-actions>
+</div>

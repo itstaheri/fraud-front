@@ -1,0 +1,61 @@
+<div class="dialog-container wide">
+  <h2 mat-dialog-title><span class="title-icon">🧾</span> شواهد هشدار {{ data.alertId }}</h2>
+
+  <mat-dialog-content>
+    <div class="info-box">
+      <span>🖥️</span>
+      <span>پایانه {{ data.targetValue }} — سناریو «{{ data.scenarioTitle }}»</span>
+    </div>
+
+    <div class="feedback-card" *ngIf="feedback">
+      <div class="feedback-title">🗳️ فیدبک بازرس — {{ feedback.closureTypeTitle }}</div>
+      <div class="feedback-row"><span>دلیل:</span> <strong>{{ feedback.feedbackReasonTitle }}</strong></div>
+      <div class="feedback-row" *ngIf="feedback.alertRating"><span>ارزش بررسی:</span> <span class="rating">{{ ratingStars }}</span></div>
+      <div class="feedback-row"><span>ثبت:</span> <bdi dir="ltr">{{ feedback.shamsiCreateDate }}</bdi> — کاربر {{ feedback.userId }}</div>
+      <div class="chips" *ngIf="feedback.ruleFeedbacks.length > 0">
+        <span class="chip" *ngFor="let r of feedback.ruleFeedbacks" [class.useful]="r.isUseful" [class.misleading]="!r.isUseful">
+          {{ r.isUseful ? '👍' : '👎' }} {{ r.ruleTitle }} (نسخه {{ r.versionNo }})
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="preview">در حال دریافت...</div>
+    <div *ngIf="!loading && hits.length === 0" class="preview">شاهدی ثبت نشده است</div>
+
+    <div class="hit-card" *ngFor="let hit of hits">
+      <div class="hit-title">📅 {{ hit.shamsiBusinessDate }} — امتیاز {{ hit.score }} — نسخه سناریو {{ hit.scenarioVersionNo }}</div>
+      <div class="hit-reason">{{ hit.reasonText }}</div>
+
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th>نسخه قانون</th>
+            <th>ستون</th>
+            <th>مقدار پایانه</th>
+            <th>مقایسه با</th>
+            <th>نتیجه</th>
+            <th>دلیل</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of hit.ruleResults">
+            <td>{{ r.ruleVersionId }}</td>
+            <td>{{ r.feature }}</td>
+            <td dir="ltr">{{ r.featureValue }}</td>
+            <td dir="ltr">{{ r.compareValue }}</td>
+            <td [class.matched]="r.matched" [class.not-matched]="!r.matched">{{ r.matched ? '✔ برقرار' : '— برقرار نبود' }}</td>
+            <td>{{ r.reason }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="chips">
+        <span class="chip" *ngFor="let e of hit.evidence">{{ e.key }}: {{ e.value ?? '-' }}</span>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" type="button" (click)="close()"><span class="btn-icon">✖️</span> بستن</button>
+  </mat-dialog-actions>
+</div>

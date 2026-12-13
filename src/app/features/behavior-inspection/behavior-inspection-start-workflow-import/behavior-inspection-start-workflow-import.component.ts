@@ -301,7 +301,7 @@ export class BehaviorInspectionStartWorkflowImportComponent implements OnInit, A
   async handleAttachmentInput(event: Event) {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
-    input.value = ''; // انتخاب دوباره همان فایل هم change بدهد
+    input.value = '';
 
     if (files.length === 0) return;
 

@@ -1,0 +1,96 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<form [formGroup]="searchForm" (ngSubmit)="search()">
+  <div class="row">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">وضعیت</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="statusOptions"
+              [formControl]="statusControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">سناریو</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scenarioOptions"
+              [formControl]="scenarioIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">شدت</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="severityOptions"
+              [formControl]="severityControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">شماره پایانه</label>
+        <div class="form-group">
+            <input type="text" class="form-control" formControlName="targetValue" dir="ltr" maxlength="50" />
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">از تاریخ</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="fromDateControl"
+              placeholder="از تاریخ"
+              [disableTime]="true">
+            </app-persian-datetime-picker>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="toDateControl"
+              placeholder="تا تاریخ"
+              [disableTime]="true">
+            </app-persian-datetime-picker>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 d-flex align-items-end">
+        <div class="form-group">
+            <button class="btn btn-primary" type="submit">جستجو</button>
+        </div>
+      </div>
+  </div>
+</form>
+
+<app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableRowSelection]="true"
+    [behaviorInspectionBaseField]="'targetValue'"
+     [amlCode]="'MST'"
+    [ReportTypeId]="2"
+    [featureArgumentTypeId]="1"
+    [ShowStandardReportingFormat]="false"
+    [ReportExport]="reportExport"
+    [enableHorizontalScroll]="true"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)"
+    >
+</app-sleek-table>

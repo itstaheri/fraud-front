@@ -1,0 +1,604 @@
+$primary-color: #3b82f6;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+$danger-color: #ef4444;
+$purple-color: #8b5cf6;
+$bg-light: #f8fafc;
+$border-color: #e2e8f0;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+:host {
+  display: block;
+  direction: rtl;
+  color: $text-primary;
+}
+
+/* رنگ هر وضعیت؛ روی کارت، نشان، جمله و تراشه */
+.tone-green  { --tone: #{$success-color}; --tone-bg: rgba(16, 185, 129, 0.10); --tone-text: #059669; }
+.tone-amber  { --tone: #{$warning-color}; --tone-bg: rgba(245, 158, 11, 0.12); --tone-text: #b45309; }
+.tone-blue   { --tone: #{$primary-color}; --tone-bg: rgba(59, 130, 246, 0.10); --tone-text: #2563eb; }
+.tone-purple { --tone: #{$purple-color};  --tone-bg: rgba(139, 92, 246, 0.10); --tone-text: #7c3aed; }
+.tone-gray   { --tone: #94a3b8;           --tone-bg: rgba(148, 163, 184, 0.14); --tone-text: #475569; }
+.tone-red    { --tone: #{$danger-color};  --tone-bg: rgba(239, 68, 68, 0.10); --tone-text: #dc2626; }
+
+.pickers {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .picker {
+    min-width: 320px;
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: $text-secondary;
+      margin-bottom: 4px;
+    }
+  }
+
+  .vs {
+    color: $text-secondary;
+    margin-bottom: 8px;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 12px;
+  color: $text-secondary;
+
+  mat-icon {
+    font-size: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  code {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 12px;
+  }
+
+  &.small-empty {
+    padding: 16px;
+  }
+}
+
+.warn-box {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.9;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+
+  mat-icon { color: $warning-color; }
+}
+
+.note {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.07), rgba(139, 92, 246, 0.07));
+  border: 1px solid rgba(59, 130, 246, 0.18);
+}
+
+/* ==================== خلاصه ==================== */
+.summary-box {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  box-shadow: $shadow-sm;
+
+  .summary-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .summary-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.9;
+    background: var(--tone-bg);
+    border-right: 4px solid var(--tone);
+
+    mat-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      margin-top: 4px;
+      color: var(--tone);
+    }
+
+    &.clickable {
+      cursor: pointer;
+      transition: $transition;
+
+      &:hover { box-shadow: $shadow-sm; transform: translateX(-2px); }
+    }
+  }
+}
+
+/* ==================== تراشه‌های وضعیت ==================== */
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  .chip {
+    --tone: #{$primary-color};
+    --tone-bg: rgba(59, 130, 246, 0.10);
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 2px solid $border-color;
+    background: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: $transition;
+
+    b { margin-inline-start: 4px; }
+
+    &.active {
+      border-color: var(--tone);
+      background: var(--tone-bg);
+      color: var(--tone-text, #{$primary-color});
+      font-weight: 600;
+    }
+  }
+}
+
+/* ==================== کارت گروه ==================== */
+.change-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.change-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid $border-color;
+  border-top: 5px solid var(--tone);
+  border-radius: 16px;
+  box-shadow: $shadow-sm;
+  transition: $transition;
+
+  &:hover { box-shadow: $shadow-lg; }
+}
+
+.cluster-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+
+  &.small {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+    vertical-align: middle;
+  }
+
+  &.none {
+    background: #cbd5e1;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .card-title { flex: 1; min-width: 0; }
+  .name { font-size: 15px; font-weight: 700; }
+  .sub { font-size: 11px; color: $text-secondary; }
+}
+
+.status-badge {
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tone-text);
+  background: var(--tone-bg);
+  white-space: nowrap;
+}
+
+.size-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: $bg-light;
+
+  .size-cell {
+    display: flex;
+    flex-direction: column;
+    small { font-size: 11px; color: $text-secondary; }
+    strong { font-size: 17px; }
+  }
+
+  .size-arrow { color: $text-secondary; }
+
+  .delta {
+    margin-inline-start: auto;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    direction: ltr;
+    background: white;
+
+    &.up { color: #059669; }
+    &.down { color: #dc2626; }
+  }
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  margin-bottom: 6px;
+}
+
+.changed-inputs {
+  .ci {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    font-size: 13px;
+
+    &.up { background: rgba(239, 68, 68, 0.06); .arrow { color: $danger-color; } }
+    &.down { background: rgba(59, 130, 246, 0.06); .arrow { color: $primary-color; } }
+  }
+
+  .arrow { font-size: 11px; font-weight: 700; }
+  .ci-values { font-weight: 700; }
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: $text-secondary;
+  }
+
+  .mini-chip {
+    padding: 2px 10px;
+    border-radius: 12px;
+    border: 2px solid $border-color;
+    background: white;
+
+    b { color: $text-secondary; font-weight: 600; }
+
+    &.clickable {
+      cursor: pointer;
+      &:hover { background: $bg-light; }
+    }
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px dashed $border-color;
+  background: white;
+  font-size: 12.5px;
+  color: $text-secondary;
+  cursor: pointer;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { color: $primary-color; border-color: $primary-color; }
+}
+
+.snapshot {
+  .ba-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+
+    th {
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: $text-secondary;
+      text-align: right;
+      border-bottom: 2px solid $border-color;
+    }
+
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid $border-color;
+    }
+
+    td:not(:first-child) { text-align: left; white-space: nowrap; }
+
+    tr.changed td { background: rgba(245, 158, 11, 0.10); font-weight: 600; }
+    tr.dominant td { font-size: 12px; text-align: right; }
+
+    .dir {
+      font-size: 10px;
+      &.up { color: $danger-color; }
+      &.down { color: $primary-color; }
+    }
+  }
+
+  .desc-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+
+    > div {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: $bg-light;
+      border: 1px dashed $border-color;
+      font-size: 12px;
+      line-height: 1.8;
+
+      small {
+        display: block;
+        color: $text-secondary;
+        font-size: 11px;
+      }
+    }
+  }
+}
+
+/* ==================== بلوک‌ها ==================== */
+.block {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  box-shadow: $shadow-sm;
+
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 700;
+
+    mat-icon { color: $primary-color; }
+  }
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+    text-align: right;
+    border-bottom: 2px solid $border-color;
+  }
+
+  td {
+    padding: 8px;
+    border-bottom: 1px solid $border-color;
+  }
+
+  tr.clickable {
+    cursor: pointer;
+    &:hover td { background: $bg-light; }
+  }
+
+  tr.important td:nth-child(6) { font-weight: 700; color: #b45309; }
+
+  .arrow-cell { color: $text-secondary; text-align: center; }
+
+  .bc-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bc-bar {
+    width: 70px;
+    height: 6px;
+    border-radius: 6px;
+    background: $bg-light;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: $warning-color;
+    }
+  }
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding-bottom: 8px;
+  }
+
+  .f-item {
+    min-width: 170px;
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: $text-secondary;
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid $border-color;
+      font-size: 13px;
+    }
+  }
+
+  .btn-search {
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: none;
+    background: $primary-color;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+
+  .count {
+    padding-bottom: 8px;
+    font-size: 13px;
+    color: $text-secondary;
+  }
+}
+
+/* ==================== سابقه ==================== */
+.history-note {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.timeline {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+
+  .t-step {
+    position: relative;
+    flex: 0 0 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 12px;
+
+    /* خط اتصال به هفته‌ی بعد (سمت چپ در RTL) */
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 44px;
+      left: -50%;
+      width: 100%;
+      height: 2px;
+      background: $border-color;
+      z-index: 0;
+    }
+  }
+
+  .t-date { color: $text-secondary; font-size: 11px; }
+
+  .t-node {
+    position: relative;
+    z-index: 1;
+    padding: 3px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--tone);
+  }
+
+  .t-title { font-weight: 600; }
+
+  .t-change {
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--tone-text);
+    background: var(--tone-bg);
+  }
+
+  .t-reasons {
+    font-size: 11px;
+    color: $text-secondary;
+    line-height: 1.7;
+  }
+
+  .t-score {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+}
+
+.muted { color: $text-secondary; }
+.small { font-size: 12px; }

@@ -1,0 +1,189 @@
+<div class="page-header">
+  <h2>{{ title }}</h2>
+  <div class="days">
+    <span class="muted">بازه:</span>
+    <button type="button" *ngFor="let d of dayOptions" class="chip" [class.active]="days === d" (click)="setDays(d)">{{ d }} روز</button>
+  </div>
+</div>
+
+<div class="note">
+  نتیجه‌ی بستن هر هشدار با <strong>آخرین نتیجه‌ی بازرسی</strong> همان پایانه (یا موجودیت) مقایسه می‌شود. «اختلاف» لزوماً خطا نیست
+  (ممکن است رفتار بعداً تغییر کرده باشد)، ولی چون سیستم از همین نتیجه‌ها یاد می‌گیرد، برچسب نادرست باعث می‌شود قانون مفید ضعیف دیده شود
+  یا الگوی عادی تخلف یاد گرفته شود. <span *ngIf="isMine">اگر با نظر بازرسی موافقید، نتیجه را اصلاح کنید؛ برچسب‌ها و کارنامه‌ی قانون‌ها فردا صبح به‌روز می‌شوند.</span>
+</div>
+
+<div class="empty" *ngIf="loading">در حال بارگذاری...</div>
+
+<ng-container *ngIf="!loading && summary">
+
+  <!-- ==================== کارنامه‌ی من ==================== -->
+  <ng-container *ngIf="isMine">
+    <div class="kpis" *ngIf="summary.me as me; else noData">
+      <div class="kpi main">
+        <span class="k-title">هم‌خوانی با بازرسی</span>
+        <span class="k-value" [ngClass]="compareClass(me.agreementPercent, summary.team?.agreementPercent, true)">{{ pct(me.agreementPercent) }}</span>
+        <span class="k-sub">تیم: {{ pct(summary.team?.agreementPercent) }} — {{ me.agreeCount }} از {{ me.comparableCount }} قابل مقایسه</span>
+        <span class="grade" [ngClass]="me.gradeColor">{{ me.grade }}</span>
+      </div>
+      <div class="kpi clickable" (click)="setKind(1)">
+        <span class="k-title">تخلف از دست رفته</span>
+        <span class="k-value" [class.bad]="me.missedCount > 0">{{ me.missedCount }}</span>
+        <span class="k-sub">«مشکوک نبود» ولی بازرسی تخلف دید</span>
+      </div>
+      <div class="kpi clickable" (click)="setKind(3)">
+        <span class="k-title">تخلف تأییدنشده</span>
+        <span class="k-value" [class.mid]="me.unconfirmedCount > 0">{{ me.unconfirmedCount }}</span>
+        <span class="k-sub">«تخلف» ولی بازرسی رد کرد</span>
+      </div>
+      <div class="kpi">
+        <span class="k-title">دلیل «سایر»</span>
+        <span class="k-value" [ngClass]="compareClass(me.genericReasonPercent, summary.team?.genericReasonPercent, false)">{{ pct(me.genericReasonPercent) }}</span>
+        <span class="k-sub">تیم: {{ pct(summary.team?.genericReasonPercent) }}</span>
+      </div>
+      <div class="kpi">
+        <span class="k-title">بدون رأی به قانون‌ها</span>
+        <span class="k-value" [ngClass]="compareClass(me.noRuleVotesPercent, summary.team?.noRuleVotesPercent, false)">{{ pct(me.noRuleVotesPercent) }}</span>
+        <span class="k-sub">تیم: {{ pct(summary.team?.noRuleVotesPercent) }}</span>
+      </div>
+      <div class="kpi">
+        <span class="k-title">بدون امتیاز هشدار</span>
+        <span class="k-value" [ngClass]="compareClass(me.noRatingPercent, summary.team?.noRatingPercent, false)">{{ pct(me.noRatingPercent) }}</span>
+        <span class="k-sub">تیم: {{ pct(summary.team?.noRatingPercent) }}</span>
+      </div>
+      <div class="kpi">
+        <span class="k-title">هشدار بسته‌شده / اصلاح‌شده</span>
+        <span class="k-value">{{ me.closedCount }} / {{ me.correctedCount }}</span>
+        <span class="k-sub">در {{ summary.days }} روز اخیر</span>
+      </div>
+    </div>
+    <ng-template #noData><div class="empty">در این بازه هشداری نبسته‌اید.</div></ng-template>
+
+    <div class="tips" *ngIf="summary.tips.length">
+      <div class="tip" *ngFor="let t of summary.tips" [ngClass]="t.level" [class.clickable]="t.kind" (click)="openTip(t)">
+        <mat-icon>{{ tipIcon(t.level) }}</mat-icon>
+        <div>
+          <div class="tip-title">{{ t.title }}</div>
+          <div class="tip-text">{{ t.text }}</div>
+          <div class="tip-link" *ngIf="t.kind">نمایش فهرست ←</div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ==================== کارنامه‌ی تیم ==================== -->
+  <ng-container *ngIf="!isMine">
+    <div class="kpis" *ngIf="summary.team as t">
+      <div class="kpi main">
+        <span class="k-title">هم‌خوانی تیم با بازرسی</span>
+        <span class="k-value">{{ pct(t.agreementPercent) }}</span>
+        <span class="k-sub">{{ t.agreeCount }} از {{ t.comparableCount }} قابل مقایسه — {{ t.closedCount }} هشدار بسته‌شده</span>
+      </div>
+      <div class="kpi"><span class="k-title">تخلف از دست رفته</span><span class="k-value" [class.bad]="t.missedCount > 0">{{ t.missedCount }}</span></div>
+      <div class="kpi"><span class="k-title">تخلف تأییدنشده</span><span class="k-value" [class.mid]="t.unconfirmedCount > 0">{{ t.unconfirmedCount }}</span></div>
+      <div class="kpi"><span class="k-title">دلیل «سایر»</span><span class="k-value">{{ pct(t.genericReasonPercent) }}</span></div>
+      <div class="kpi"><span class="k-title">بدون رأی به قانون‌ها</span><span class="k-value">{{ pct(t.noRuleVotesPercent) }}</span></div>
+      <div class="kpi"><span class="k-title">اصلاح‌شده</span><span class="k-value">{{ t.correctedCount }}</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>کارشناس</th><th>بسته‌شده</th><th>قابل مقایسه</th><th>هم‌خوانی</th><th>وضعیت</th>
+            <th>تخلف از دست رفته</th><th>تأییدنشده</th><th>«سایر»</th><th>بدون رأی</th><th>بدون امتیاز</th><th>اصلاح‌شده</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of summary.users" (click)="selectUser(u)" [class.selected]="u.userId === selectedUserId">
+            <td dir="ltr">{{ u.userId }}</td>
+            <td>{{ u.closedCount }}</td>
+            <td>{{ u.comparableCount }}</td>
+            <td [ngClass]="compareClass(u.agreementPercent, summary.team?.agreementPercent, true)">{{ pct(u.agreementPercent) }}</td>
+            <td><span class="grade" [ngClass]="u.gradeColor">{{ u.grade }}</span></td>
+            <td [class.bad]="u.missedCount > 0">{{ u.missedCount }}</td>
+            <td [class.mid]="u.unconfirmedCount > 0">{{ u.unconfirmedCount }}</td>
+            <td>{{ pct(u.genericReasonPercent) }}</td>
+            <td>{{ pct(u.noRuleVotesPercent) }}</td>
+            <td>{{ pct(u.noRatingPercent) }}</td>
+            <td>{{ u.correctedCount }}</td>
+          </tr>
+          <tr *ngIf="summary.users.length === 0"><td colspan="11" class="empty">در این بازه هشدار بسته‌شده‌ای نیست.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="muted hint" *ngIf="summary.users.length && !selectedUserId">برای دیدن اختلاف‌های هر کارشناس روی سطر او کلیک کنید.</div>
+  </ng-container>
+
+  <!-- ==================== فهرست اختلاف‌ها ==================== -->
+  <div class="section" *ngIf="isMine || selectedUserId">
+    <div class="section-head">
+      <h3>اختلاف با بازرسی <span class="muted" *ngIf="!isMine">— کارشناس <bdi dir="ltr">{{ selectedUserId }}</bdi></span></h3>
+      <div class="kinds">
+        <button type="button" *ngFor="let k of kinds" class="chip" [class.active]="kind === k.value" (click)="setKind(k.value)">{{ k.title }}</button>
+      </div>
+      <span class="muted">{{ total }} مورد</span>
+    </div>
+
+    <div class="empty" *ngIf="loadingRows && rows.length === 0">در حال بارگذاری...</div>
+    <div class="empty" *ngIf="!loadingRows && rows.length === 0">اختلافی نیست 👌</div>
+
+    <div class="cards">
+      <div class="card" *ngFor="let r of rows" [ngClass]="kindClass(r.kind)">
+        <div class="card-head">
+          <span class="badge" [ngClass]="kindClass(r.kind)">{{ r.kindTitle }}</span>
+          <span class="target" dir="ltr">{{ r.targetValue }}</span>
+          <span class="muted">هشدار #{{ r.alertId }} — {{ r.scenarioTitle }}</span>
+          <span class="badge green" *ngIf="r.isCorrected">اصلاح شده</span>
+        </div>
+
+        <div class="compare">
+          <div>
+            <span class="c-title">نتیجه‌ی بستن</span>
+            <strong>{{ r.closureTypeTitle }}</strong>
+            <span class="muted" *ngIf="r.feedbackReasonTitle"> — {{ r.feedbackReasonTitle }}</span>
+            <span class="muted date" dir="ltr">{{ r.shamsiClosedAt }}</span>
+          </div>
+          <mat-icon>compare_arrows</mat-icon>
+          <div>
+            <span class="c-title">نتیجه‌ی بازرسی</span>
+            <strong>{{ r.inspectionTitle }}</strong>
+            <span class="muted date" dir="ltr">{{ r.shamsiInspectionAt }}</span>
+          </div>
+        </div>
+        <div class="reason" *ngIf="r.closureReason">توضیح بستن: {{ r.closureReason }}</div>
+        <div class="hint-box"><mat-icon>lightbulb</mat-icon> {{ r.hint }}</div>
+
+        <div class="actions" *ngIf="r.canCorrect">
+          <button *ngIf="correctFor?.alertId !== r.alertId" type="button" class="btn-small" (click)="openCorrect(r)">
+            <mat-icon>edit</mat-icon> اصلاح نتیجه
+          </button>
+          <div class="correct-box" *ngIf="correctFor?.alertId === r.alertId">
+            <app-multi-select-dropdown
+              [options]="closureTypeOptions"
+              [formControl]="closureTypeControl"
+              placeholder="نتیجه"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <app-multi-select-dropdown
+              [options]="reasonOptions"
+              [formControl]="reasonControl"
+              placeholder="دلیل"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <input type="text" [(ngModel)]="correctComment" maxlength="1000" placeholder="چرا اصلاح می‌کنید؟ (الزامی)">
+            <button type="button" class="btn-primary" (click)="saveCorrect()" [disabled]="!canSave">ثبت اصلاح</button>
+            <button type="button" class="btn-small" (click)="correctFor = null">انصراف</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="more" *ngIf="rows.length < total">
+      <button type="button" class="btn-small" (click)="loadMore()" [disabled]="loadingRows">موارد بیشتر</button>
+    </div>
+  </div>
+</ng-container>

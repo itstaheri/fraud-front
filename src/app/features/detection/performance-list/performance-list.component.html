@@ -1,0 +1,89 @@
+<div class="page-header">
+  <h2>{{ title }}</h2>
+  <span class="date-label" *ngIf="shownDate">محاسبه‌ی <bdi dir="ltr">{{ shownDate }}</bdi> — ۹۰ روز اخیر</span>
+</div>
+
+<div class="note">
+  دقت = از هشدارهای بررسی‌شده (تخلف + مثبت کاذب) چند درصد تخلف بوده. «مفید ٪» از رأی بازرس‌ها به هر قانون هنگام بستن هشدار می‌آید.
+  کارنامه هر روز ساعت ۷:۳۰ برای دیروز حساب می‌شود.
+</div>
+
+<div class="tabs">
+  <button type="button" class="tab" [class.active]="tab === 'rules'" (click)="switchTab('rules')">قانون‌ها</button>
+  <button type="button" class="tab" [class.active]="tab === 'scenarios'" (click)="switchTab('scenarios')">سناریوها</button>
+</div>
+
+<form [formGroup]="searchForm" (ngSubmit)="search()">
+  <div class="row">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">تاریخ محاسبه</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="dateOptions"
+              [formControl]="snapshotDateControl"
+              placeholder="آخرین محاسبه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">منبع</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="sourceOptions"
+              [formControl]="sourceControl"
+              placeholder="همه"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12" *ngIf="tab === 'rules'">
+        <label class="custom-label">قانون</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="ruleOptions"
+              [formControl]="ruleIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12" *ngIf="tab === 'scenarios'">
+        <label class="custom-label">سناریو</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scenarioOptions"
+              [formControl]="scenarioIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 d-flex align-items-end">
+        <div class="form-group actions">
+            <button class="btn btn-primary" type="submit">جستجو</button>
+            <button class="btn btn-outline-secondary" type="button" [disabled]="isCalculating" (click)="calculate()">
+              {{ isCalculating ? 'در حال محاسبه...' : 'محاسبه‌ی مجدد' }}
+            </button>
+        </div>
+      </div>
+  </div>
+</form>
+
+<app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableRowSelection]="false"
+    [ShowStandardReportingFormat]="false"
+    [enableHorizontalScroll]="true"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+</app-sleek-table>

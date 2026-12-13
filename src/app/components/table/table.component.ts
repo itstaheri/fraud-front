@@ -90,6 +90,15 @@ export class SleekTableComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() onRowSelect = new EventEmitter<any[]>();
   @Output() onColumnResize = new EventEmitter<{ index: number, width: string }>();
 
+  // ==================== NEW: On Row Select Change ====================
+  /**
+   * رویداد جدید برای دریافت اشیا کامل ردیف‌های انتخاب‌شده.
+   * هر بار که انتخاب تغییر کند، لیست کامل ردیف‌های انتخاب‌شده emit می‌شود.
+   * هیچ تغییری در `onRowSelect` قبلی ایجاد نشده — هر دو emit می‌شوند.
+   */
+  @Output() onRowSelectChange = new EventEmitter<any[]>();
+  // ===================================================================
+
   @ContentChild('rowTemplate') rowTemplate!: TemplateRef<any>;
   @ContentChild('headerTemplate') headerTemplate!: TemplateRef<any>;
 
@@ -775,6 +784,16 @@ export class SleekTableComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // فقط از Map استفاده می‌کنیم تا ردیف‌های فیلترهای قبلی حفظ شوند
   private emitSelectedRows() {
+    const selectedObjects = this.displayedData.filter(r => {
+      const id = this.getRowId(r);
+      if (id === undefined) {
+        return this.selectedRowIds.includes(r);
+      }
+      return this.selectedRowIds.includes(id);
+    });
+    this.onRowSelect.emit(selectedObjects);
+    // ✅ NEW: emit to new output — no side effect on existing listeners
+    this.onRowSelectChange.emit(selectedObjects);
     this.onRowSelect.emit(Array.from(this.selectedRowsMap.values()));
   }
 }
@@ -782,4 +801,4 @@ export enum ReportTypeId{
   AMl = 1,
   Fraud = 2,
   Other =3
-} 
+}

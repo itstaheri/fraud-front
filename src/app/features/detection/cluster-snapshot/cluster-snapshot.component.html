@@ -1,0 +1,105 @@
+<div class="toolbar">
+  <button type="button" class="nav-btn" [disabled]="olderId === null || loading" (click)="go(olderId)" title="هفته‌ی قبل">
+    <mat-icon>chevron_right</mat-icon> هفته‌ی قبل
+  </button>
+  <div class="picker">
+    <app-multi-select-dropdown
+      [options]="weekOptions"
+      [formControl]="weekControl"
+      placeholder="انتخاب هفته"
+      [searchable]="true"
+      [showSelectAll]="false"
+      [mode]="'single'">
+    </app-multi-select-dropdown>
+  </div>
+  <button type="button" class="nav-btn" [disabled]="newerId === null || loading" (click)="go(newerId)" title="هفته‌ی بعد">
+    هفته‌ی بعد <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <div class="view-switch">
+    <button type="button" [class.active]="view === 'cards'" (click)="view = 'cards'"><mat-icon>view_module</mat-icon> کارت</button>
+    <button type="button" [class.active]="view === 'table'" (click)="view = 'table'"><mat-icon>table_chart</mat-icon> جدول</button>
+  </div>
+</div>
+
+<div class="empty-state" *ngIf="loading">در حال بارگذاری...</div>
+
+<div class="empty-state" *ngIf="!loading && !data">
+  <mat-icon>photo_library</mat-icon>
+  <div>هنوز گروه‌بندی‌ای ثبت نشده است.</div>
+</div>
+
+<ng-container *ngIf="!loading && data && run">
+  <div class="snap-head">
+    <div class="snap-item"><small>هفته‌ی داده</small><strong dir="ltr">{{ run.shamsiSnapshotDate }}</strong></div>
+    <div class="snap-item"><small>زمان اجرا</small><strong dir="ltr">{{ run.shamsiStartedAt }}</strong></div>
+    <div class="snap-item"><small>تعداد گروه</small><strong>{{ run.clusterCount }}</strong></div>
+    <div class="snap-item"><small>{{ word }}‌ها</small><strong>{{ run.terminalCount?.toLocaleString() }}</strong></div>
+    <div class="snap-item"><small>کیفیت</small><strong>{{ run.qualityTitle ?? '—' }}</strong></div>
+    <div class="snap-item">
+      <small>وضعیت</small>
+      <strong>{{ run.isActive ? 'فعال' : (run.status === 3 ? 'کیفیت کم (فعال نشد)' : 'آرشیو') }}</strong>
+    </div>
+    <button type="button" class="btn-link" (click)="openChanges.emit(run.id)">
+      <mat-icon>compare_arrows</mat-icon> تغییرات این هفته نسبت به قبل
+    </button>
+  </div>
+
+  <div class="note">
+    این عکسِ گروه‌ها در هفته‌ی <span dir="ltr">{{ run.shamsiSnapshotDate }}</span> است، همان‌طور که آن هفته ساخته شد
+    (نام، اندازه و رفتار میانگین هر گروه). نام‌گذاری فقط از صفحه‌ی «گروه‌ها» انجام می‌شود.
+  </div>
+
+  <!-- ==================== کارت‌ها ==================== -->
+  <div class="snap-grid" *ngIf="view === 'cards'">
+    <div class="snap-card" *ngFor="let c of clusters" [style.border-top-color]="color(c.clusterNo)">
+      <div class="card-head">
+        <span class="cluster-no" [style.background]="color(c.clusterNo)">{{ c.clusterNo }}</span>
+        <div class="card-title">
+          <div class="name">{{ c.displayTitle }}</div>
+          <div class="sub">{{ c.memberCount.toLocaleString() }} {{ word }} ({{ c.memberSharePercent }}٪)</div>
+        </div>
+        <span class="badge" *ngIf="c.isNew">جدید در این هفته</span>
+      </div>
+      <div class="bar"><div class="bar-fill" [style.width.%]="c.memberSharePercent" [style.background]="color(c.clusterNo)"></div></div>
+      <div class="auto-desc">{{ c.autoDescription }}</div>
+      <div class="hl" *ngFor="let h of highlights(c)" [class.up]="h.level > 0" [class.down]="h.level < 0">
+        <span class="arrow">{{ h.level > 0 ? (h.level > 1 ? '▲▲' : '▲') : (h.level < -1 ? '▼▼' : '▼') }}</span>
+        <span>{{ h.title }}</span>
+        <span class="hl-value" dir="ltr">{{ h.value }}</span>
+      </div>
+      <div class="top-values" *ngIf="c.topValues.length">
+        <div *ngFor="let g of c.topValues">
+          <small>{{ g.title }} غالب:</small>
+          <span *ngFor="let m of g.items.slice(0, 2); let last = last">{{ m.title }} {{ m.sharePercent }}٪{{ last ? '' : ' ، ' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== جدول ==================== -->
+  <div class="table-wrap" *ngIf="view === 'table'">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th class="sticky">ورودی</th>
+          <th *ngFor="let c of clusters">
+            <span class="cluster-no small" [style.background]="color(c.clusterNo)">{{ c.clusterNo }}</span>
+            <div class="th-title">{{ c.displayTitle }}</div>
+            <div class="th-sub">{{ c.memberCount.toLocaleString() }} {{ word }}</div>
+          </th>
+          <th>میانگین همه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of features">
+          <td class="sticky">{{ f.title }}</td>
+          <td *ngFor="let c of clusters" [ngClass]="cellClass(valueOf(c, f.column))">
+            <span dir="ltr">{{ format(valueOf(c, f.column)?.value, f.kind) }}</span>
+          </td>
+          <td class="overall"><span dir="ltr">{{ format(f.overallAverage, f.kind) }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>

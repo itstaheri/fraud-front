@@ -1,0 +1,15 @@
+<div class="dialog">
+  <h3>{{ data.title }}</h3>
+
+  <app-sleek-table
+    [columns]="data.columns"
+    [data]="data.rows"
+    [enableRowSelection]="false"
+    [ShowStandardReportingFormat]="false"
+    [enableHorizontalScroll]="true">
+  </app-sleek-table>
+
+  <div class="dialog-actions">
+    <button class="btn btn-secondary" type="button" (click)="close()">بستن</button>
+  </div>
+</div>

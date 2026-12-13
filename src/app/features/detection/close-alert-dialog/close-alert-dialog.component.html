@@ -1,0 +1,72 @@
+<form class="dialog-container" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title><span class="title-icon">🔒</span> بستن هشدار {{ data.alertId }}</h2>
+
+  <mat-dialog-content>
+    <div class="info-box">
+      <span>🖥️</span>
+      <span>پایانه {{ data.targetValue }} — فیدبک شما برای سنجش و اصلاح قانون‌ها استفاده می‌شود</span>
+    </div>
+
+      <div class="form-field">
+        <label><span class="label-icon">✅</span> نتیجه بررسی</label>
+        <app-multi-select-dropdown
+          class="enhanced-dropdown"
+          [options]="closureTypeOptions"
+          [formControl]="closureTypeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+        <span class="field-error" *ngIf="closureTypeControl.touched && closureTypeControl.invalid">نتیجه بررسی الزامی است</span>
+      </div>
+
+      <div class="form-field">
+        <label><span class="label-icon">🏷️</span> دلیل اصلی</label>
+        <app-multi-select-dropdown
+          class="enhanced-dropdown"
+          [options]="reasonOptions"
+          [formControl]="feedbackReasonControl"
+          [placeholder]="hasClosureType ? 'انتخاب کنید' : 'اول نتیجه بررسی را انتخاب کنید'"
+          [searchable]="false"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+        <span class="field-error" *ngIf="feedbackReasonControl.touched && feedbackReasonControl.invalid">دلیل اصلی الزامی است</span>
+      </div>
+
+      <div class="form-field">
+        <label><span class="label-icon">⭐</span> این هشدار چقدر ارزش بررسی داشت؟ (اختیاری)</label>
+        <div class="stars">
+          <button type="button" class="star" *ngFor="let s of stars"
+                  [class.active]="alertRating !== null && s <= alertRating"
+                  (click)="setRating(s)">★</button>
+          <span class="star-hint">{{ alertRating ? alertRating + ' از ۵' : 'بدون امتیاز' }}</span>
+        </div>
+      </div>
+
+      <div class="form-field" *ngIf="ruleItems.length > 0">
+        <label><span class="label-icon">🧠</span> کدام قانون‌ها در تشخیص کمک کردند؟ (اختیاری)</label>
+        <div class="rule-votes">
+          <div class="rule-row" *ngFor="let r of ruleItems">
+            <span class="rule-name">{{ r.feature }} <small>(نسخه قانون {{ r.ruleVersionId }})</small></span>
+            <span class="rule-actions">
+              <button type="button" class="vote" [class.active-up]="r.isUseful === true" (click)="setVote(r, true)">👍 مفید</button>
+              <button type="button" class="vote" [class.active-down]="r.isUseful === false" (click)="setVote(r, false)">👎 گمراه‌کننده</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label><span class="label-icon">📝</span> توضیح</label>
+        <textarea formControlName="closureReason" rows="4" maxlength="2000"></textarea>
+        <span class="field-error" *ngIf="form.get('closureReason')?.touched && form.get('closureReason')?.invalid">توضیح الزامی است</span>
+      </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" type="button" (click)="cancel()"><span class="btn-icon">✖️</span> انصراف</button>
+    <button class="btn-save danger" type="submit" [disabled]="isSubmitting"><span class="btn-icon">🔒</span> بستن هشدار</button>
+  </mat-dialog-actions>
+</form>

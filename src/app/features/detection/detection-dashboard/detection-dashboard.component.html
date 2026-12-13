@@ -1,0 +1,373 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+
+<!-- ==================== فیلترها ==================== -->
+<form [formGroup]="searchForm" (ngSubmit)="search()">
+  <div class="row">
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">از تاریخ</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="fromDateControl"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="toDateControl"
+              placeholder="پیش‌فرض: دیروز">
+            </app-persian-datetime-picker>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">سناریو</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scenarioOptions"
+              [formControl]="scenarioIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 d-flex align-items-end">
+        <div class="form-group">
+            <button class="btn btn-primary" type="submit" [disabled]="loading">{{ loading ? 'در حال بارگذاری...' : 'نمایش' }}</button>
+        </div>
+      </div>
+  </div>
+</form>
+
+<div class="preset-bar">
+  <span class="preset-caption">بازه‌ی آماده:</span>
+  <button type="button" class="preset"
+          *ngFor="let p of presets"
+          [class.active]="activePreset === p.days"
+          [disabled]="loading"
+          (click)="selectPreset(p.days)">
+    {{ p.title }}
+  </button>
+</div>
+
+<div class="empty-state" *ngIf="!data && loading">در حال بارگذاری داشبورد...</div>
+
+<ng-container *ngIf="data && kpis">
+
+  <!-- ==================== کارت‌های شاخص ==================== -->
+  <div class="kpi-grid">
+    <div class="kpi-card" *ngFor="let c of kpiCards" [ngClass]="'tone-' + c.tone">
+      <div class="kpi-icon"><mat-icon>{{ c.icon }}</mat-icon></div>
+      <div class="kpi-body">
+        <div class="kpi-title">{{ c.title }}</div>
+        <div class="kpi-value">{{ c.value }}</div>
+        <div class="kpi-hint">{{ c.hint }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== روند روزانه ==================== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><mat-icon>bar_chart</mat-icon> روند روزانه‌ی اصابت و هشدار جدید</div>
+      <div class="legend">
+        <span><i class="dot hits"></i> اصابت (پایانه‌ی مشکوک در آن روز)</span>
+        <span><i class="dot new"></i> هشدار جدید</span>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="trendBars.length === 0">در این بازه اصابتی ثبت نشده است</div>
+
+    <div class="trend-chart" *ngIf="trendBars.length > 0">
+      <div class="trend-axis">
+        <span>{{ num(trendMax) }}</span>
+        <span>{{ num(trendMid) }}</span>
+        <span>0</span>
+      </div>
+      <div class="trend-bars">
+        <div class="trend-col" *ngFor="let b of trendBars" [title]="b.tooltip">
+          <div class="bar-area">
+            <div class="bar hits" [style.height.%]="b.hitsHeight">
+              <div class="bar new" [style.height.%]="b.hitsHeight ? (100 * b.newHeight / b.hitsHeight) : 0"></div>
+            </div>
+          </div>
+          <div class="bar-label">{{ b.showLabel ? b.label : '' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== توزیع‌ها ==================== -->
+  <div class="breakdown-grid">
+    <div class="panel" *ngFor="let card of breakdownCards">
+      <div class="panel-header">
+        <div class="panel-title"><mat-icon>{{ card.icon }}</mat-icon> {{ card.title }}</div>
+        <span class="panel-total">{{ num(card.total) }}</span>
+      </div>
+
+      <div class="empty-state small" *ngIf="card.rows.length === 0">داده‌ای نیست</div>
+
+      <div class="hbar-row" *ngFor="let r of card.rows">
+        <div class="hbar-head">
+          <span class="hbar-title"><i class="dot" [style.background]="r.color"></i> {{ r.title }}</span>
+          <span class="hbar-value">{{ num(r.count) }} <small>({{ r.percent }}%)</small></span>
+        </div>
+        <div class="hbar-track">
+          <div class="hbar-fill" [style.width.%]="r.percent" [style.background]="r.color"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== کارایی سناریوها ==================== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><mat-icon>assessment</mat-icon> کارایی سناریوها</div>
+      <a class="panel-link" routerLink="/detection/scenarios">مدیریت سناریوها</a>
+    </div>
+    <p class="panel-note">
+      نرخ‌ها روی هشدارهایی حساب می‌شوند که در این بازه ایجاد و بسته شده‌اند.
+      نرخ مثبت کاذب بالا یعنی آستانه‌ی سناریو باید بازبینی شود.
+    </p>
+
+    <div class="table-wrap">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>سناریو</th>
+            <th>کد AML</th>
+            <th>نسخه فعال</th>
+            <th>شدت</th>
+            <th>هشدار بازه</th>
+            <th>باز</th>
+            <th>در بازرسی</th>
+            <th>بسته‌شده</th>
+            <th>تخلف</th>
+            <th>مثبت کاذب</th>
+            <th>میانگین رسیدگی</th>
+            <th>اصابت</th>
+            <th>آخرین اصابت</th>
+            <th>آخرین اجرا</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of data.scenarios; trackBy: trackScenario" [class.inactive]="!s.isActive">
+            <td class="text-start">
+              <div class="cell-title">{{ s.scenarioTitle }}</div>
+              <div class="cell-sub ltr">{{ s.scenarioCode }}</div>
+            </td>
+            <td class="text-start">{{ s.amlTitle ?? s.antiMoneyLaunderingId }}</td>
+            <td>
+              <span *ngIf="s.isActive" class="badge blue">{{ s.activeVersionNo }}</span>
+              <span *ngIf="!s.isActive" class="badge gray">غیرفعال</span>
+            </td>
+            <td><span [class]="severityClass(s.severity)">{{ s.severityTitle ?? '—' }}</span></td>
+            <td>{{ num(s.totalAlerts) }}</td>
+            <td>{{ num(s.openAlerts) }}</td>
+            <td>{{ num(s.inWorkflowAlerts) }}</td>
+            <td>{{ num(s.closedAlerts) }}</td>
+            <td>{{ num(s.confirmedAlerts) }} <small class="muted">{{ pct(s.confirmedRate) }}</small></td>
+            <td>
+              <span class="badge" [ngClass]="fpTone(s.falsePositiveRate)">{{ pct(s.falsePositiveRate) }}</span>
+            </td>
+            <td>{{ s.avgCloseDays == null ? '—' : s.avgCloseDays + ' روز' }}</td>
+            <td>{{ num(s.hits) }}</td>
+            <td class="ltr">{{ s.shamsiLastHitDate ?? '—' }}</td>
+            <td>
+              <span [class]="runStatusClass(s.lastRunStatus)">{{ s.lastRunStatusTitle ?? '—' }}</span>
+              <div class="cell-sub ltr">{{ s.shamsiLastRunDate }}</div>
+            </td>
+          </tr>
+          <tr *ngIf="data.scenarios.length === 0">
+            <td colspan="14" class="empty-state small">سناریویی تعریف نشده است</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- ==================== پرخطرترین پایانه‌ها ==================== -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><mat-icon>warning</mat-icon> پرخطرترین پایانه‌ها (۲۰ مورد)</div>
+        <a class="panel-link" routerLink="/detection/alerts">صندوق هشدارها</a>
+      </div>
+      <p class="panel-note">ترتیب: تعداد سناریوی درگیر، شدت، تعداد روزهای تکرار و امتیاز.</p>
+
+      <div class="table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>پایانه</th>
+              <th>سناریو</th>
+              <th>روز تکرار</th>
+              <th>بیشترین شدت</th>
+              <th>بیشترین امتیاز</th>
+              <th>هشدار باز</th>
+              <th>آخرین اصابت</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of data.topTargets; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="ltr strong">{{ t.targetValue }}</td>
+              <td class="text-start" [title]="t.scenarioTitles ?? ''">
+                <span class="badge purple">{{ t.scenarioCount }}</span>
+                <span class="cell-sub clamp">{{ t.scenarioTitles }}</span>
+              </td>
+              <td>{{ t.hitDays }}</td>
+              <td><span [class]="severityClass(t.maxSeverity)">{{ t.maxSeverityTitle }}</span></td>
+              <td>{{ t.maxScore | number:'1.0-2' }}</td>
+              <td>{{ t.openAlerts }}</td>
+              <td class="ltr">{{ t.shamsiLastHitDate }}</td>
+            </tr>
+            <tr *ngIf="data.topTargets.length === 0">
+              <td colspan="8" class="empty-state small">در این بازه پایانه‌ای شناسایی نشده</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== در انتظار تأیید ==================== -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><mat-icon>hourglass_empty</mat-icon> نسخه‌های در انتظار تأیید</div>
+        <span class="panel-total">{{ data.pendingReviews.length }}</span>
+      </div>
+      <p class="panel-note">طبق اصل تفکیک وظایف، نسخه‌ها باید توسط فردی غیر از سازنده تأیید شوند.</p>
+
+      <div class="table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>نوع</th>
+              <th>عنوان</th>
+              <th>نسخه</th>
+              <th>دلیل تغییر</th>
+              <th>ارسال</th>
+              <th>انتظار</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of data.pendingReviews">
+              <td><span class="badge" [ngClass]="p.kind === 'Rule' ? 'blue' : 'purple'">{{ p.kindTitle }}</span></td>
+              <td class="text-start">
+                <a class="cell-title link" [routerLink]="p.kind === 'Rule' ? '/detection/rules' : '/detection/scenarios'">{{ p.title }}</a>
+                <div class="cell-sub ltr">{{ p.code }}</div>
+              </td>
+              <td>{{ p.versionNo }}</td>
+              <td class="text-start"><span class="clamp">{{ p.changeReason }}</span></td>
+              <td class="ltr">{{ p.shamsiSubmittedAt ?? '—' }}</td>
+              <td><span class="badge" [ngClass]="p.waitingDays > 3 ? 'red' : p.waitingDays > 1 ? 'amber' : 'green'">{{ p.waitingDays }} روز</span></td>
+            </tr>
+            <tr *ngIf="data.pendingReviews.length === 0">
+              <td colspan="6" class="empty-state small">موردی در انتظار تأیید نیست</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- ==================== پوشش کدهای AML ==================== -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><mat-icon>verified_user</mat-icon> پوشش کدهای AML</div>
+        <label class="toggle">
+          <input type="checkbox" [(ngModel)]="showUncoveredOnly">
+          فقط کدهای بدون سناریو
+        </label>
+      </div>
+
+      <div class="coverage-summary">
+        <div class="coverage-track">
+          <div class="coverage-fill" [style.width.%]="coveragePercent"></div>
+        </div>
+        <span>{{ coveredAmlCount }} از {{ totalAmlCount }} کد سناریوی فعال دارند ({{ coveragePercent }}%)</span>
+      </div>
+
+      <div class="table-wrap tall">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>کد</th>
+              <th>عنوان</th>
+              <th>سناریو فعال</th>
+              <th>کل سناریو</th>
+              <th>هشدار بازه</th>
+              <th>تخلف</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of amlRows" [class.uncovered]="!a.isCovered">
+              <td class="ltr">{{ a.amlCode ?? a.amlId }}</td>
+              <td class="text-start">{{ a.amlTitle }}</td>
+              <td><span class="badge" [ngClass]="a.isCovered ? 'green' : 'red'">{{ a.activeScenarioCount }}</span></td>
+              <td>{{ a.scenarioCount }}</td>
+              <td>{{ num(a.alertCount) }}</td>
+              <td>{{ num(a.confirmedCount) }}</td>
+            </tr>
+            <tr *ngIf="amlRows.length === 0">
+              <td colspan="6" class="empty-state small">موردی نیست</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== سلامت اجرای موتور ==================== -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><mat-icon>network_check</mat-icon> سلامت اجرای موتور</div>
+        <a class="panel-link" routerLink="/detection/runs">سابقه اجراها</a>
+      </div>
+
+      <div class="table-wrap tall">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>تاریخ داده</th>
+              <th>اجرا</th>
+              <th>موفق</th>
+              <th>ناموفق</th>
+              <th>اصابت</th>
+              <th>هشدار جدید</th>
+              <th>میانگین زمان</th>
+              <th>بیشترین زمان</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of data.runHealth" [class.failed]="r.failedRuns > 0">
+              <td class="ltr">{{ r.shamsiBusinessDate }}</td>
+              <td>{{ r.totalRuns }}</td>
+              <td><span class="badge green">{{ r.succeededRuns }}</span></td>
+              <td><span class="badge" [ngClass]="r.failedRuns > 0 ? 'red' : 'gray'">{{ r.failedRuns }}</span></td>
+              <td>{{ num(r.hits) }}</td>
+              <td>{{ num(r.newAlerts) }}</td>
+              <td>{{ duration(r.avgDurationSeconds) }}</td>
+              <td>{{ duration(r.maxDurationSeconds) }}</td>
+            </tr>
+            <tr *ngIf="data.runHealth.length === 0">
+              <td colspan="8" class="empty-state small">در این بازه اجرایی ثبت نشده</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</ng-container>

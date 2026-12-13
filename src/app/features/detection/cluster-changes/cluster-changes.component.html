@@ -1,0 +1,304 @@
+<!-- ==================== انتخاب هفته‌ها ==================== -->
+<div class="pickers">
+  <div class="picker">
+    <label>این هفته</label>
+    <app-multi-select-dropdown
+      [options]="weekOptions"
+      [formControl]="weekControl"
+      placeholder="اجرای فعال"
+      [searchable]="false"
+      [showSelectAll]="false"
+      [mode]="'single'">
+    </app-multi-select-dropdown>
+  </div>
+  <mat-icon class="vs">compare_arrows</mat-icon>
+  <div class="picker">
+    <label>مقایسه با</label>
+    <app-multi-select-dropdown
+      [options]="compareOptions"
+      [formControl]="compareControl"
+      placeholder="هفته‌ی قبل"
+      [searchable]="false"
+      [showSelectAll]="false"
+      [mode]="'single'">
+    </app-multi-select-dropdown>
+  </div>
+</div>
+
+<div class="empty-state" *ngIf="loading">در حال بارگذاری...</div>
+
+<div class="empty-state" *ngIf="!loading && !data">
+  <mat-icon>history_toggle_off</mat-icon>
+  <div>هنوز گروه‌بندی‌ای برای مقایسه نیست.</div>
+</div>
+
+<div class="empty-state" *ngIf="!loading && data && !summary">
+  <mat-icon>compare</mat-icon>
+  <div>این اجرا هنوز با هفته‌های قبل مقایسه نشده است.</div>
+  <!-- <small>مقایسه بعد از هر اجرای هفتگی خودکار ساخته می‌شود. برای اجراهای قدیمی‌تر یک بار این را بزنید:</small>
+  <code dir="ltr">python -m clustering.main compare --entity {{ entityId }} --run {{ data.run.id }}</code> -->
+</div>
+
+<div class="warn-box" *ngIf="!loading && summary && !summary.comparable">
+  <mat-icon>info</mat-icon>
+  <div>
+    <strong>این دو هفته قابل مقایسه نیستند.</strong>
+    <div>{{ summary.message || 'ورودی‌های گروه‌بندی بین این دو اجرا فرق دارد.' }}</div>
+    <small>هفته‌ی دیگری را از «مقایسه با» انتخاب کنید.</small>
+  </div>
+</div>
+
+<ng-container *ngIf="!loading && data && summary?.comparable">
+
+  <!-- ==================== خلاصه ==================== -->
+  <div class="summary-box">
+    <div class="summary-head">
+      <mat-icon>auto_stories</mat-icon>
+      خلاصه‌ی تغییرات: داده‌ی <span dir="ltr">{{ data.run.shamsiSnapshotDate }}</span> در مقایسه با <span dir="ltr">{{ summary!.shamsiCompareSnapshotDate }}</span>
+    </div>
+    <div class="summary-line" *ngFor="let l of summaryLines" [ngClass]="'tone-' + l.tone"
+         [class.clickable]="!!l.clusterNo" (click)="scrollToGroup(l.clusterNo)">
+      <mat-icon>{{ l.icon }}</mat-icon>
+      <span>{{ l.text }}</span>
+    </div>
+  </div>
+
+  <!-- ==================== فیلتر وضعیت ==================== -->
+  <div class="status-chips">
+    <button type="button" class="chip" [class.active]="statusFilter === 'attention'" (click)="statusFilter = 'attention'">
+      نیاز به توجه <b>{{ (data.groups.length - countOf(1)) }}</b>
+    </button>
+    <button type="button" class="chip" [class.active]="statusFilter === 'all'" (click)="statusFilter = 'all'">
+      همه <b>{{ data.groups.length }}</b>
+    </button>
+    <ng-container *ngFor="let s of statuses">
+      <button type="button" class="chip" *ngIf="countOf(s)" [ngClass]="'tone-' + meta(s).tone"
+              [class.active]="statusFilter === s" (click)="statusFilter = s" [title]="meta(s).hint">
+        {{ meta(s).title }} <b>{{ countOf(s) }}</b>
+      </button>
+    </ng-container>
+  </div>
+
+  <!-- ==================== کارت وضعیت گروه‌ها ==================== -->
+  <div class="change-grid">
+    <div class="change-card" *ngFor="let g of groups" [id]="'chg-group-' + g.clusterNo"
+         [ngClass]="'tone-' + meta(g.status).tone">
+
+      <div class="card-head">
+        <span class="cluster-no" [style.background]="color(g.clusterNo)">{{ g.clusterNo }}</span>
+        <div class="card-title">
+          <div class="name">{{ g.displayTitle }}</div>
+          <div class="sub">
+            <span *ngIf="g.tool">{{ g.tool }}</span>
+            <span *ngIf="g.titleBefore && g.titleBefore !== g.displayTitle"> — قبلاً: {{ g.titleBefore }}</span>
+          </div>
+        </div>
+        <span class="status-badge" [ngClass]="'tone-' + meta(g.status).tone" [title]="meta(g.status).hint">{{ g.statusTitle }}</span>
+      </div>
+
+      <!-- اندازه: قبل → بعد -->
+      <div class="size-row">
+        <div class="size-cell">
+          <small>هفته‌ی قبل</small>
+          <strong>{{ g.status === 3 ? '—' : g.countBefore.toLocaleString() }}</strong>
+        </div>
+        <mat-icon class="size-arrow">arrow_back</mat-icon>
+        <div class="size-cell">
+          <small>این هفته</small>
+          <strong>{{ g.status === 4 ? '—' : g.countAfter.toLocaleString() }}</strong>
+        </div>
+        <span class="delta" *ngIf="g.status !== 3 && g.status !== 4 && g.countBefore > 0"
+              [class.up]="g.countAfter > g.countBefore" [class.down]="g.countAfter < g.countBefore">
+          {{ sizeChangePercent(g) > 0 ? '+' : '' }}{{ sizeChangePercent(g) }}٪
+        </span>
+      </div>
+
+      <!-- مهم‌ترین تغییرها -->
+      <div class="changed-inputs" *ngIf="g.changedInputs.length">
+        <div class="section-title">چه چیزی در رفتار گروه عوض شد</div>
+        <div class="ci" *ngFor="let c of g.changedInputs" [class.up]="c.dz > 0" [class.down]="c.dz < 0">
+          <span class="arrow">{{ c.dz > 0 ? '▲' : '▼' }}</span>
+          <span class="ci-title">{{ titleOf(c.column) }}</span>
+          <span class="ci-values" dir="ltr">{{ fmt(c.before, c.column) }} → {{ fmt(c.after, c.column) }}</span>
+        </div>
+      </div>
+
+      <!-- ارتباط با گروه‌های دیگر -->
+      <div class="links">
+        <div *ngIf="g.related.length && g.status === 5">
+          <mat-icon>call_split</mat-icon> تکه‌ی دیگر:
+          <span class="mini-chip" *ngFor="let r of g.related" [style.border-color]="color(r.clusterNo)" (click)="scrollToGroup(r.clusterNo)">
+            {{ r.clusterNo }} — {{ r.displayTitle }} <b *ngIf="r.count">({{ r.count.toLocaleString() }})</b>
+          </span>
+        </div>
+        <div *ngIf="g.related.length && g.status === 6">
+          <mat-icon>call_merge</mat-icon> ادغام‌شده‌ها:
+          <span class="mini-chip" *ngFor="let r of g.related" [style.border-color]="color(r.clusterNo)">
+            {{ r.clusterNo }} — {{ r.displayTitle }} <b *ngIf="r.count">({{ r.count.toLocaleString() }})</b>
+          </span>
+        </div>
+        <div *ngIf="g.cameFrom.length">
+          <mat-icon>login</mat-icon> آمدند از:
+          <span class="mini-chip clickable" *ngFor="let r of g.cameFrom" [style.border-color]="color(r.clusterNo)"
+                (click)="showMovesFor(r.clusterNo, g.clusterNo)">
+            {{ r.displayTitle }} <b>{{ r.count.toLocaleString() }}</b>
+          </span>
+        </div>
+        <div *ngIf="g.wentTo.length">
+          <mat-icon>logout</mat-icon> رفتند به:
+          <span class="mini-chip clickable" *ngFor="let r of g.wentTo" [style.border-color]="color(r.clusterNo)"
+                (click)="showMovesFor(g.clusterNo, r.clusterNo)">
+            {{ r.displayTitle }} <b>{{ r.count.toLocaleString() }}</b>
+          </span>
+        </div>
+      </div>
+
+      <!-- عکس قبل | بعد -->
+      <button type="button" class="toggle" (click)="toggle(g.clusterNo)">
+        <mat-icon>{{ expanded.has(g.clusterNo) ? 'expand_less' : 'photo_camera' }}</mat-icon>
+        {{ expanded.has(g.clusterNo) ? 'بستن عکس قبل و بعد' : 'عکس قبل | بعد' }}
+      </button>
+
+      <div class="snapshot" *ngIf="expanded.has(g.clusterNo)">
+        <table class="ba-table">
+          <thead>
+            <tr><th>ورودی</th><th>هفته‌ی قبل</th><th>این هفته</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of g.values" [class.changed]="v.changed">
+              <td>{{ titleOf(v.column) }}</td>
+              <td dir="ltr">{{ fmt(v.before, v.column) }}</td>
+              <td dir="ltr">
+                {{ fmt(v.after, v.column) }}
+                <span class="dir" *ngIf="v.changed" [class.up]="v.direction > 0" [class.down]="v.direction < 0">{{ v.direction > 0 ? '▲' : '▼' }}</span>
+              </td>
+            </tr>
+            <tr *ngFor="let d of dominantPairs(g)" [class.changed]="d.changed" class="dominant">
+              <td>{{ d.title }} غالب</td>
+              <td>{{ d.before }}</td>
+              <td>{{ d.after }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="desc-pair" *ngIf="g.descriptionBefore || g.descriptionAfter">
+          <div *ngIf="g.descriptionBefore"><small>توصیف هفته‌ی قبل</small>{{ g.descriptionBefore }}</div>
+          <div *ngIf="g.descriptionAfter"><small>توصیف این هفته</small>{{ g.descriptionAfter }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state small-empty" *ngIf="groups.length === 0">گروهی با این وضعیت نیست.</div>
+
+  <!-- ==================== جابه‌جایی‌ها ==================== -->
+  <div class="block" *ngIf="transitions.length">
+    <div class="block-title"><mat-icon>swap_horiz</mat-icon> جابه‌جایی‌ها: از کدام گروه به کدام گروه</div>
+    <div class="note">
+      هر ردیف یعنی چند {{ word }} هفته‌ی قبل در گروه اول بودند و این هفته در گروه دوم‌اند.
+      «رفتار تغییر کرده» یعنی خود {{ word }} رفتارش عوض شده؛ بقیه نزدیک مرز دو گروه بودند و جابه‌جایی‌شان مهم نیست.
+      روی هر ردیف کلیک کنید تا {{ word }}‌ها را ببینید.
+    </div>
+    <table class="tr-table">
+      <thead>
+        <tr><th>از گروه</th><th></th><th>به گروه</th><th>ابزار</th><th>تعداد</th><th>رفتار تغییر کرده</th><th>دلیل غالب</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transitions" class="clickable" (click)="showMovesFor(t.fromClusterNo, t.toClusterNo, false)"
+            [class.important]="t.behaviorChangedCount > 0">
+          <td><span class="cluster-no small" [style.background]="color(t.fromClusterNo)">{{ t.fromClusterNo }}</span> {{ t.fromTitle }}</td>
+          <td class="arrow-cell">←</td>
+          <td><span class="cluster-no small" [style.background]="color(t.toClusterNo)">{{ t.toClusterNo }}</span> {{ t.toTitle }}</td>
+          <td>{{ t.tool || '—' }}</td>
+          <td dir="ltr">{{ t.count.toLocaleString() }}</td>
+          <td class="bc-cell">
+            <span class="bc-bar"><span [style.width.%]="behaviorPercent(t)"></span></span>
+            <span dir="ltr">{{ t.behaviorChangedCount.toLocaleString() }}</span>
+          </td>
+          <td>{{ reasonText(t) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== پایانه‌های جابه‌جاشده ==================== -->
+  <div class="block" #movesSection>
+    <div class="block-title"><mat-icon>list_alt</mat-icon> {{ word }}‌هایی که گروهشان عوض شد</div>
+
+    <div class="filters">
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="onlyBehaviorChange" (change)="searchMoves()">
+        فقط آن‌هایی که رفتارشان واقعاً تغییر کرده
+      </label>
+      <div class="f-item">
+        <label>از گروه</label>
+        <app-multi-select-dropdown [options]="groupOptions" [formControl]="fromControl" placeholder="همه"
+          [searchable]="true" [showSelectAll]="false" [mode]="'single'"></app-multi-select-dropdown>
+      </div>
+      <div class="f-item">
+        <label>به گروه</label>
+        <app-multi-select-dropdown [options]="groupOptions" [formControl]="toControl" placeholder="همه"
+          [searchable]="true" [showSelectAll]="false" [mode]="'single'"></app-multi-select-dropdown>
+      </div>
+      <div class="f-item" *ngIf="toolOptions.length > 2">
+        <label>ابزار</label>
+        <app-multi-select-dropdown [options]="toolOptions" [formControl]="toolControl" placeholder="همه‌ی ابزارها"
+          [searchable]="false" [showSelectAll]="false" [mode]="'single'"></app-multi-select-dropdown>
+      </div>
+      <div class="f-item">
+        <label>{{ data.entity.keyTitle }}</label>
+        <input type="text" [(ngModel)]="targetValue" (keyup.enter)="searchMoves()" placeholder="خالی = همه" dir="ltr">
+      </div>
+      <button type="button" class="btn-search" (click)="searchMoves()">جستجو</button>
+      <span class="count" *ngIf="!movesLoading">{{ movesTotal.toLocaleString() }} {{ word }}</span>
+    </div>
+
+    <div class="empty-state small-empty" *ngIf="movesLoading">در حال دریافت...</div>
+
+    <app-sleek-table
+        *ngIf="!movesLoading"
+        [columns]="moveColumns"
+        [data]="moves"
+        [enableRowSelection]="false"
+        [ShowStandardReportingFormat]="false"
+        [ReportExport]="reportExport"
+        [enableHorizontalScroll]="true"
+        (loadMore)="onMovesLoadMore()"
+        (sortChange)="onMovesSort($event)">
+    </app-sleek-table>
+  </div>
+
+  <!-- ==================== سابقه‌ی ۸ هفته‌ی یک عضو ==================== -->
+  <div class="block">
+    <div class="block-title"><mat-icon>timeline</mat-icon> سابقه‌ی ۸ هفته‌ی یک {{ word }}</div>
+    <div class="filters">
+      <div class="f-item">
+        <label>{{ data.entity.keyTitle }}</label>
+        <input type="text" [(ngModel)]="historyTarget" (keyup.enter)="loadHistory()" dir="ltr">
+      </div>
+      <button type="button" class="btn-search" (click)="loadHistory()" [disabled]="!historyTarget.trim()">نمایش</button>
+    </div>
+
+    <div class="empty-state small-empty" *ngIf="historyLoading">در حال دریافت...</div>
+
+    <ng-container *ngIf="!historyLoading && history">
+      <div class="muted small" *ngIf="history.length === 0">سابقه‌ای پیدا نشد.</div>
+      <div class="history-note" *ngIf="history.length">
+        در {{ history.length }} هفته‌ی اخیر، رفتار این {{ word }} {{ historyBehaviorChanges ? historyBehaviorChanges + ' بار واقعاً تغییر کرده است.' : 'تغییر محسوسی نداشته است.' }}
+      </div>
+      <div class="timeline">
+        <div class="t-step" *ngFor="let h of history; let last = last" [ngClass]="'tone-' + historyTone(h)">
+          <div class="t-date" dir="ltr">{{ h.shamsiSnapshotDate }}</div>
+          <div class="t-node">
+            <span class="cluster-no small" *ngIf="h.clusterNo !== null" [style.background]="color(h.clusterNo)">{{ h.clusterNo }}</span>
+            <span class="cluster-no small none" *ngIf="h.clusterNo === null">—</span>
+          </div>
+          <div class="t-title">{{ h.displayTitle }}</div>
+          <div class="t-change">{{ h.changeTitle }}</div>
+          <div class="t-reasons" *ngIf="h.reasons.length">{{ reasonsOf(h.reasons) }}</div>
+          <div class="t-score" *ngIf="h.anomalyScore !== null">ناهنجاری {{ h.anomalyScore }}</div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+</ng-container>

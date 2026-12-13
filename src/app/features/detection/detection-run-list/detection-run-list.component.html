@@ -1,0 +1,120 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<form [formGroup]="runForm" (ngSubmit)="runDetection()">
+  <div class="row">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">تاریخ داده</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="runBusinessDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+            <small class="text-danger" *ngIf="runBusinessDateControl.touched && runBusinessDateControl.invalid">تاریخ الزامی است</small>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">سناریو (خالی = همه‌ی سناریوهای فعال)</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scenarioVersionOptions"
+              [formControl]="scenarioVersionIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 d-flex align-items-end">
+        <div class="form-group">
+            <button class="btn btn-primary" type="submit" [disabled]="isRunning">{{ isRunning ? 'در حال اجرا...' : 'اجرا' }}</button>
+        </div>
+      </div>
+  </div>
+</form>
+
+<table class="table table-bordered table-sm text-center mb-4" *ngIf="runSummaries.length > 0">
+  <thead>
+    <tr>
+      <th>سناریو</th>
+      <th>نتیجه</th>
+      <th>تعداد پایانه</th>
+      <th>هشدار جدید</th>
+      <th>خطا</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let s of runSummaries">
+      <td>{{ s.scenarioCode }}</td>
+      <td>{{ s.outcomeTitle }}</td>
+      <td>{{ s.hitCount }}</td>
+      <td>{{ s.newAlertCount }}</td>
+      <td>{{ s.error }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-header">
+  <h2>{{ title }}</h2>
+</div>
+
+<form [formGroup]="searchForm" (ngSubmit)="search()">
+  <div class="row">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">تاریخ داده</label>
+        <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="searchBusinessDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">سناریو</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scenarioOptions"
+              [formControl]="scenarioIdControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">وضعیت</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="statusOptions"
+              [formControl]="statusControl"
+              placeholder="همه"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 d-flex align-items-end">
+        <div class="form-group">
+            <button class="btn btn-primary" type="submit">جستجو</button>
+        </div>
+      </div>
+  </div>
+</form>
+
+<app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableRowSelection]="true"
+    [ShowStandardReportingFormat]="false"
+    [enableHorizontalScroll]="true"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+</app-sleek-table>

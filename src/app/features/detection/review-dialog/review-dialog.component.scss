@@ -1,0 +1,699 @@
+// ============================================
+// متغیرهای رنگی و پایه
+// ============================================
+$primary-color: #3b82f6;
+$primary-dark: #2563eb;
+$primary-light: #60a5fa;
+$gradient-start: #3b82f6;
+$gradient-end: #8b5cf6;
+$danger-color : #96050556;
+$success-color: #10b981;
+$success-bg: #ecfdf5;
+$warning-color: #f59e0b;
+$warning-bg: #fffbeb;
+$info-color: #0ea5e9;
+$info-bg: #f0f9ff;
+
+$bg-light: #f8fafc;
+$bg-white: #ffffff;
+$border-color: #e2e8f0;
+$border-light: #f1f5f9;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$text-muted: #94a3b8;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 12px 28px rgba(59, 130, 246, 0.15);
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ============================================
+// کانتینر اصلی دیالوگ
+// ============================================
+.dialog {
+  padding: 28px;
+  direction: rtl;
+  color: $text-primary;
+  width: 100%;
+  max-width: 1000px;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: visible;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 20px;
+  animation: fadeSlideIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+
+  // ============================================
+  // هدر عنوان
+  // ============================================
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.9;
+    margin: 0 0 20px 0;
+    padding: 20px 24px 20px 64px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.08));
+    border-radius: 16px;
+    color: $text-primary;
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    border-right: 4px solid $primary-color;
+    box-shadow: $shadow-sm;
+
+    &::before {
+      content: '📜';
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 26px;
+      filter: drop-shadow(0 2px 6px rgba(59, 130, 246, 0.4));
+    }
+  }
+
+  // ============================================
+  // جعبه اطلاع‌رسانی
+  // ============================================
+  .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(59, 130, 246, 0.08));
+    border: 1px solid rgba(14, 165, 233, 0.25);
+    border-right: 4px solid $info-color;
+    border-radius: 12px;
+    color: $text-secondary;
+    font-size: 13.5px;
+    line-height: 1.9;
+    position: relative;
+    animation: fadeSlideIn 0.4s ease-out;
+
+    &::before {
+      content: 'ℹ️';
+      font-size: 18px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(14, 165, 233, 0.3));
+    }
+  }
+
+  // ============================================
+  // فرم
+  // ============================================
+  form {
+    display: block;
+  }
+
+  // ============================================
+  // گرید ردیف‌ها
+  // ============================================
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -10px;
+    position: relative;
+
+    &.mt-3 {
+      margin-top: 20px;
+    }
+  }
+
+  // ============================================
+  // ستون‌ها — با stacking context صحیح برای dropdown
+  // ============================================
+  .col-md-4,
+  .col-md-8,
+  .col-md-12,
+  .col-sm-12 {
+    padding: 0 10px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+
+    &:has(app-multi-select-dropdown) {
+      z-index: 10;
+    }
+
+    &:has(app-multi-select-dropdown:focus-within),
+    &:has(.dropdown-open),
+    &:has(.open),
+    &:has(.is-open) {
+      z-index: 100;
+    }
+  }
+
+  .col-md-4 { flex: 0 0 33.3333%; max-width: 33.3333%; }
+  .col-md-8 { flex: 0 0 66.6667%; max-width: 66.6667%; }
+  .col-md-12 { flex: 0 0 100%; max-width: 100%; }
+  .col-sm-12 { flex: 0 0 100%; max-width: 100%; }
+
+  // ============================================
+  // لیبل سفارشی
+  // ============================================
+  .custom-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: $text-secondary;
+    transition: $transition;
+    position: relative;
+  }
+
+  // ============================================
+  // تیتر بخش (شرط)
+  // ============================================
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: $primary-dark;
+    margin: 28px 0 16px 0;
+    padding: 12px 18px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+    border-radius: 10px;
+    border-right: 4px solid $gradient-end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+
+    &::before {
+      content: '⚙️';
+      font-size: 18px;
+      filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.3));
+    }
+
+    // خط تزئینی قبل از عنوان
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, $border-color, transparent);
+      margin-right: 12px;
+    }
+  }
+
+  // ============================================
+  // گروه فرم
+  // ============================================
+  .form-group {
+    position: relative;
+    transition: $transition;
+    z-index: 1;
+
+    &:focus-within {
+      .custom-label {
+        color: $primary-color;
+        transform: translateX(-4px);
+      }
+    }
+
+    // ============================================
+    // ورودی‌ها (input, textarea)
+    // ============================================
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: $text-primary;
+      background: $bg-white;
+      border: 2px solid $border-color;
+      border-radius: 12px;
+      outline: none;
+      transition: $transition;
+      resize: vertical;
+      line-height: 1.9;
+      box-shadow: $shadow-sm;
+      position: relative;
+      z-index: 1;
+      box-sizing: border-box;
+
+      &::placeholder {
+        color: $text-muted;
+        font-size: 13px;
+      }
+
+      &:hover:not(:focus):not(.ng-invalid.ng-touched) {
+        border-color: #cbd5e1;
+      }
+
+      &:focus {
+        border-color: $primary-color;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        background: $bg-white;
+      }
+
+      // ورودی‌های LTR (کد، مقدار، ضریب و ...)
+      &[dir="ltr"] {
+        text-align: left;
+        letter-spacing: 0.3px;
+      }
+
+      // حالت خطا
+      &.ng-invalid.ng-touched,
+      &.is-invalid {
+        border-color: $danger-color;
+        background: rgba(239, 68, 68, 0.02);
+
+        &:focus {
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+        }
+      }
+
+      // textarea
+      &[rows] {
+        min-height: 60px;
+      }
+
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: $border-light;
+        border-radius: 10px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, $gradient-start, $gradient-end);
+        border-radius: 10px;
+
+        &:hover {
+          background: linear-gradient(180deg, $primary-dark, $gradient-end);
+        }
+      }
+    }
+
+    
+
+    // ============================================
+    // متن راهنما (placeholder hint)
+    // ============================================
+    .text-muted {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: $text-muted;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    // ============================================
+    // پیام خطا
+    // ============================================
+    .text-danger {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: $danger-color;
+      animation: shake 0.4s ease-out;
+      position: relative;
+      z-index: 1;
+
+      &::before {
+        content: '✕';
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background: $danger-color;
+        color: white;
+        border-radius: 50%;
+        font-size: 9px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  // ============================================
+  // پیش‌نمایش شرط
+  // ============================================
+  .preview {
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(139, 92, 246, 0.06));
+    border: 1px dashed rgba(59, 130, 246, 0.35);
+    border-radius: 14px;
+    font-size: 14px;
+    color: $text-secondary;
+    line-height: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    animation: fadeSlideIn 0.4s ease-out;
+
+    &::before {
+      content: '👁️';
+      font-size: 18px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(59, 130, 246, 0.3));
+    }
+
+    strong {
+      color: $primary-dark;
+      font-weight: 700;
+      padding: 4px 12px;
+      background: $bg-white;
+      border-radius: 8px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      direction: ltr;
+      display: inline-block;
+      font-size: 13px;
+    }
+  }
+
+  // ============================================
+  // چیپ‌های placeholder
+  // ============================================
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+
+    &.mt-1 {
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 20px;
+      font-size: 12px;
+      color: $primary-dark;
+      font-weight: 500;
+      transition: $transition;
+      cursor: pointer;
+      direction: rtl;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+
+      // آیکون + قبل از متن
+      &::before {
+        content: '+';
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background: rgba(59, 130, 246, 0.2);
+        color: $primary-dark;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 900;
+        transition: $transition;
+        flex-shrink: 0;
+      }
+
+      &:hover {
+        background: linear-gradient(135deg, $gradient-start, $gradient-end);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+
+        &::before {
+          background: rgba(255, 255, 255, 0.3);
+          color: white;
+          transform: rotate(90deg);
+        }
+      }
+
+      &:active {
+        transform: translateY(0) scale(0.97);
+      }
+    }
+  }
+
+  // ============================================
+  // دکمه‌ها
+  // ============================================
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 24px;
+    margin-top: 20px;
+    border-top: 2px solid $border-light;
+    position: relative;
+    z-index: 1;
+
+    .btn {
+      padding: 12px 34px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: $transition;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+
+      // ============================================
+      // دکمه انصراف
+      // ============================================
+      &.btn-secondary {
+        background: $bg-white;
+        border: 2px solid $border-color;
+        color: $text-secondary;
+        box-shadow: $shadow-sm;
+
+        &::before {
+          content: '✕';
+          font-size: 13px;
+          font-weight: 700;
+          transition: $transition;
+        }
+
+        &:hover {
+          background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));
+          color: $primary-dark;
+          border-color: $primary-color;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 18px rgba(59, 130, 246, 0.2);
+
+          &::before {
+            transform: rotate(90deg);
+            color: $primary-color;
+          }
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      // ============================================
+      // دکمه اصلی (ذخیره پیش‌نویس)
+      // ============================================
+      &.btn-primary {
+        background: linear-gradient(135deg, $gradient-start, $gradient-end);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+
+        &::before {
+          content: '💾';
+          font-size: 14px;
+          transition: $transition;
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+          transition: left 0.5s ease;
+          pointer-events: none;
+        }
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 24px rgba(59, 130, 246, 0.5);
+
+          &::before {
+            transform: scale(1.15);
+          }
+
+          &::after {
+            left: 100%;
+          }
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+
+        &:disabled {
+          background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+          cursor: not-allowed;
+          box-shadow: none;
+          opacity: 0.7;
+
+          &::before {
+            content: '⏳';
+            animation: spin 1s linear infinite;
+          }
+        }
+      }
+    }
+  }
+}
+
+// ============================================
+// انیمیشن‌ها
+// ============================================
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================
+// اسکرول‌بار سفارشی دیالوگ
+// ============================================
+.dialog {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $border-light;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, $gradient-start, $gradient-end);
+    border-radius: 10px;
+    border: 2px solid $border-light;
+
+    &:hover {
+      background: linear-gradient(180deg, $primary-dark, $gradient-end);
+    }
+  }
+}
+
+// ============================================
+// ریسپانسیو
+// ============================================
+@media (max-width: 768px) {
+  .dialog {
+    padding: 18px;
+    border-radius: 16px;
+    max-width: 100%;
+
+    h3 {
+      font-size: 15px;
+      padding: 16px 48px 16px 16px;
+      line-height: 1.8;
+
+      &::before {
+        left: 14px;
+        font-size: 22px;
+      }
+    }
+
+    .info-box {
+      font-size: 12.5px;
+      padding: 12px 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+
+    // ستون‌ها در موبایل تمام عرض شوند
+    .col-md-4,
+    .col-md-8,
+    .col-md-12 {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+
+    .custom-label {
+      font-size: 13px;
+    }
+
+    .form-group .form-control {
+      font-size: 13px;
+      padding: 11px 14px;
+    }
+
+    .preview {
+      font-size: 13px;
+      padding: 12px 14px;
+    }
+
+    .chips .chip {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+
+    .dialog-actions {
+      flex-direction: column-reverse;
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// ============================================
+// پشتیبانی از حالت کاهش انیمیشن
+// ============================================
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog .info-box,
+  .dialog .preview,
+  .dialog .form-group .text-danger,
+  .dialog .chips .chip,
+  .dialog .btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

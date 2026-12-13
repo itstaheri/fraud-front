@@ -1,0 +1,126 @@
+<div class="dialog">
+  <h3>{{ isNew ? 'سناریو جدید' : 'ویرایش سناریو «' + data.scenario?.title + '»' }}</h3>
+
+  <div class="info-box" *ngIf="!isNew">
+    تغییرات به صورت پیش‌نویس ذخیره می‌شود و تا تأیید نشود، نسخه فعال فعلی اجرا می‌شود.
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      <ng-container *ngIf="isNew">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">کد (لاتین)</label>
+        <div class="form-group">
+            <input type="text" class="form-control" formControlName="code" dir="ltr" placeholder="SUSP_TXN_PCT" maxlength="50" />
+            <small class="text-danger" *ngIf="form.get('code')?.touched && form.get('code')?.invalid">کد فقط حروف لاتین، عدد و _</small>
+        </div>
+      </div>
+      </ng-container>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">عنوان</label>
+        <div class="form-group">
+            <input type="text" class="form-control" formControlName="title" maxlength="200" />
+            <small class="text-danger" *ngIf="form.get('title')?.touched && form.get('title')?.invalid">عنوان الزامی است</small>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">کد AML (برای شروع فرایند و شماره پرونده)</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="amlOptions"
+              [formControl]="amlControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <small class="text-danger" *ngIf="amlControl.touched && amlControl.invalid">کد AML الزامی است</small>
+        </div>
+      </div>
+      <div class="col-md-12 col-sm-12">
+        <label class="custom-label">توضیحات</label>
+        <div class="form-group">
+            <textarea class="form-control" formControlName="description" rows="2" maxlength="1000"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <h4 class="section-title">منطق (فقط قانون‌های فعال)</h4>
+    <small class="text-muted d-block mb-2">همه‌ی گروه‌ها باید برقرار باشند (و)؛ داخل هر گروه، برقرار بودن یکی کافی است (یا).</small>
+
+    <div *ngFor="let group of groups.controls; let i = index; let last = last">
+      <div class="group-card">
+        <div class="row">
+          <div class="col-md-10 col-sm-12">
+            <label class="custom-label">گروه {{ i + 1 }}</label>
+            <div class="form-group">
+              <app-multi-select-dropdown
+              [options]="ruleOptions"
+              [formControl]="groupControl(i)"
+              placeholder="قانون‌ها"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'multiple'">
+            </app-multi-select-dropdown>
+            </div>
+          </div>
+          <div class="col-md-2 col-sm-12 d-flex align-items-end">
+            <div class="form-group">
+              <button class="btn btn-outline-danger" type="button" *ngIf="groups.length > 1" (click)="removeGroup(i)">حذف گروه</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="group-and" *ngIf="!last">و</div>
+    </div>
+
+    <button class="btn btn-outline-primary" type="button" (click)="addGroup()">+ گروه جدید</button>
+
+    <div class="info-box mt-2" *ngIf="unsupportedLogic">
+      ساختار منطق این نسخه در این ویرایشگر قابل نمایش نیست؛ با ذخیره، منطق جدید جایگزین می‌شود.
+    </div>
+
+    <div class="preview">پیش‌نمایش: <strong>{{ preview || '—' }}</strong></div>
+
+    <div class="row mt-3">
+      <div class="col-md-4 col-sm-12">
+        <label class="custom-label">شدت هشدار</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="severityOptions"
+              [formControl]="severityControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-8 col-sm-12">
+        <label class="custom-label">ستون امتیاز (خالی = درصد قانون‌های برقرار)</label>
+        <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="scoreFeatureOptions"
+              [formControl]="scoreFeatureControl"
+              placeholder="درصد قانون‌های برقرار"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+        </div>
+      </div>
+      <div class="col-md-12 col-sm-12">
+        <label class="custom-label">دلیل ایجاد / تغییر</label>
+        <div class="form-group">
+            <textarea class="form-control" formControlName="changeReason" rows="2" maxlength="1000"></textarea>
+            <small class="text-danger" *ngIf="form.get('changeReason')?.touched && form.get('changeReason')?.invalid">دلیل الزامی است</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" type="button" (click)="cancel()">انصراف</button>
+      <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">ذخیره پیش‌نویس</button>
+    </div>
+  </form>
+</div>

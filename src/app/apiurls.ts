@@ -86,6 +86,63 @@ export class ApiUrls {
             deleteTerminalFlag :"/moneylaundering/v1/flag/terminal/delete",
             terminalFlags : "/moneylaundering/v1/flag/terminal/list"
         },
+        Detection : {
+            dashboard : "/moneylaundering/v1/detection/dashboard",
+
+            featureList : "/moneylaundering/v1/detection/feature/list",
+            amlCodeList : "/moneylaundering/v1/detection/aml-code/list",
+
+            ruleList : "/moneylaundering/v1/detection/rule/list",
+            ruleVersions : "/moneylaundering/v1/detection/rule/versions",
+            ruleAdd : "/moneylaundering/v1/detection/rule/add",
+            ruleSaveDraft : "/moneylaundering/v1/detection/rule/save-draft",
+            ruleSubmit : "/moneylaundering/v1/detection/rule/submit",
+            ruleReview : "/moneylaundering/v1/detection/rule/review",
+
+            scenarioList : "/moneylaundering/v1/detection/scenario/list",
+            scenarioVersions : "/moneylaundering/v1/detection/scenario/versions",
+            scenarioAdd : "/moneylaundering/v1/detection/scenario/add",
+            scenarioSaveDraft : "/moneylaundering/v1/detection/scenario/save-draft",
+            scenarioSubmit : "/moneylaundering/v1/detection/scenario/submit",
+            scenarioReview : "/moneylaundering/v1/detection/scenario/review",
+
+            alertList : "/moneylaundering/v1/detection/alert/list",
+            alertHits : "/moneylaundering/v1/detection/alert/hits",
+            alertStartInspection : "/moneylaundering/v1/detection/alert/start-inspection",
+            alertClose : "/moneylaundering/v1/detection/alert/close",
+
+            runList : "/moneylaundering/v1/detection/run/list",
+            runExecute : "/moneylaundering/v1/detection/run/execute",
+
+            feedbackReasonList : "/moneylaundering/v1/detection/feedback-reason/list",
+            alertFeedback : "/moneylaundering/v1/detection/alert/feedback",
+            performanceDates : "/moneylaundering/v1/detection/performance/dates",
+            performanceRuleList : "/moneylaundering/v1/detection/performance/rule/list",
+            performanceScenarioList : "/moneylaundering/v1/detection/performance/scenario/list",
+            performanceCalculate : "/moneylaundering/v1/detection/performance/calculate",
+
+            clusterOverview : "/moneylaundering/v1/detection/cluster/overview",
+            clusterEntities : "/moneylaundering/v1/detection/cluster/entities",
+            clusterRunList : "/moneylaundering/v1/detection/cluster/run/list",
+            clusterMemberList : "/moneylaundering/v1/detection/cluster/member/list",
+            clusterTitle : "/moneylaundering/v1/detection/cluster/title",
+            clusterEvaluation : "/moneylaundering/v1/detection/cluster/evaluation",
+            clusterComparison : "/moneylaundering/v1/detection/cluster/comparison",
+            clusterComparisonMoves : "/moneylaundering/v1/detection/cluster/comparison/moves",
+            clusterMemberHistory : "/moneylaundering/v1/detection/cluster/member/history",
+            suggestionList : "/moneylaundering/v1/detection/suggestion/list",
+            suggestionDraftRules : "/moneylaundering/v1/detection/suggestion/draft-rules",
+            suggestionCreateScenario : "/moneylaundering/v1/detection/suggestion/create-scenario",
+            suggestionReject : "/moneylaundering/v1/detection/suggestion/reject",
+            suggestionRejectReasons : "/moneylaundering/v1/detection/suggestion/reject-reasons",
+            qualityMySummary : "/moneylaundering/v1/detection/quality/my-summary",
+            qualityMyDisagreements : "/moneylaundering/v1/detection/quality/my-disagreements",
+            qualityCorrect : "/moneylaundering/v1/detection/quality/correct",
+            qualityTeamSummary : "/moneylaundering/v1/detection/quality/team-summary",
+            qualityTeamDisagreements : "/moneylaundering/v1/detection/quality/team-disagreements",
+            labelsBuild : "/moneylaundering/v1/detection/labels/build",
+        },
+
         Notification : {
             list : "/moneylaundering/v1/notification/list",
             read : "/moneylaundering/v1/notification/read",

@@ -70,6 +70,14 @@ import { CompareTransactionsReportComponent } from './features/report/fraud-dete
 import { TerminalsWithoutTransactionReportComponent } from './features/report/fraud-detecting/terminals-without-transaction-report/terminals-without-transaction-report.component';
 import { SuspiciousTransactionsMonthlyReportComponent } from './features/report/fraud-detecting/suspicious-transactions-monthly-report/suspicious-transactions-monthly-report.component';
 import { SuspiciousTransactionsForGiftCardMonthlyReportComponent } from './features/report/fraud-detecting/suspicious-transactions-gift-card-monthly-report/suspicious-transactions-gift-card-monthly-report.component';
+import { AlertListComponent } from './features/detection/alert-list/alert-list.component';
+import { RuleListComponent } from './features/detection/rule-list/rule-list.component';
+import { ScenarioListComponent } from './features/detection/scenario-list/scenario-list.component';
+import { DetectionRunListComponent } from './features/detection/detection-run-list/detection-run-list.component';
+import { DetectionDashboardComponent } from './features/detection/detection-dashboard/detection-dashboard.component';
+import { PerformanceListComponent } from './features/detection/performance-list/performance-list.component';
+import { LabelQualityComponent } from './features/detection/label-quality/label-quality.component';
+import { ClusterOverviewComponent } from './features/detection/cluster-overview/cluster-overview.component';
 import { BehaviorInspectionStartWorkflowImportComponent } from './features/behavior-inspection/behavior-inspection-start-workflow-import/behavior-inspection-start-workflow-import.component';
 
 export const routes: Routes = [
@@ -138,7 +146,7 @@ export const routes: Routes = [
                 path : 'list',
                  component : BehaviorInspectionWorkflowListComponent
               },
-                {
+                   {
                 path : 'import',
                  component : BehaviorInspectionStartWorkflowImportComponent
               },
@@ -463,6 +471,65 @@ export const routes: Routes = [
       },
    
 
+      {
+        path : "detection",
+        children : [
+          {
+            component : DetectionDashboardComponent,
+            path : 'dashboard',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionDashboard'] }
+          },
+          {
+            component : LabelQualityComponent,
+            path : 'quality',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionQualityMine'], mode: 'mine' }
+          },
+          {
+            component : LabelQualityComponent,
+            path : 'quality-team',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionQualityTeam'], mode: 'team' }
+          },
+          {
+            component : PerformanceListComponent,
+            path : 'performance',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionPerformanceList'] }
+          },
+          {
+            component : ClusterOverviewComponent,
+            path : 'clusters',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionClusterList'] }
+          },
+          {
+            component : AlertListComponent,
+            path : 'alerts',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionAlertList'] }
+          },
+          {
+            component : RuleListComponent,
+            path : 'rules',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionRuleList'] }
+          },
+          {
+            component : ScenarioListComponent,
+            path : 'scenarios',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionScenarioList'] }
+          },
+          {
+            component : DetectionRunListComponent,
+            path : 'runs',
+            canActivate: [permissionGuard],
+            data: { permissions: ['DetectionRunList'] }
+          }
+        ]
+      },
       {
         path : "case",
         children : [

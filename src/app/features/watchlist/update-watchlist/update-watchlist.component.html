@@ -1,0 +1,236 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>ویرایش لیست نظارت</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+
+    <form
+      [formGroup]="updateWatchlistForm"
+      (ngSubmit)="updateWatchlist()">
+
+      <div
+        *ngIf="loading || loadingConfig"
+        class="text-center p-5">
+
+        <div
+          class="spinner-border text-primary"
+          role="status">
+        </div>
+
+        <div class="mt-2 text-muted">
+          در حال دریافت اطلاعات...
+        </div>
+      </div>
+
+      <div
+        *ngIf="!loading && !loadingConfig">
+
+        <div class="row">
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              نوع لیست
+            </label>
+
+            <app-multi-select-dropdown
+              [options]="listTypes"
+              [formControl]="listTypeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+
+          
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              خصوصیت
+            </label>
+
+            <app-multi-select-dropdown
+              [options]="propertyNames"
+              [formControl]="propertyNameControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              مقدار
+            </label>
+
+            <input
+              [formControl]="propertyValueControl"
+              class="textbox"
+              type="text"
+              style="direction: ltr;" />
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              متقاضی
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-multi-select-dropdown
+              [options]="applicants"
+              [formControl]="blackListApplicantPkControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+
+        </div>
+
+        <div class="row">
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              شماره نامه/تیکت/مستند
+              <span class="text-danger">*</span>
+            </label>
+
+            <input
+              formControlName="requestNo"
+              class="textbox"
+              type="text"
+              placeholder="شماره را وارد کنید" />
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              علت
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-multi-select-dropdown
+              [options]="reasons"
+              [formControl]="blackListReasonPkControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              تاریخ اعلام متقاضی
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-persian-datetime-picker
+              [formControl]="applicantDeclarationDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              نوع اعمال
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-multi-select-dropdown
+              [options]="permanentTypes"
+              [formControl]="isPermanentControl"
+              placeholder="انتخاب کنید"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+
+        </div>
+
+        <div
+          class="row"
+          *ngIf="showDateFields">
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              اعمال از تاریخ
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-persian-datetime-picker
+              [formControl]="fromDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+          </div>
+
+          <div class="col-md-3 col-sm-12">
+            <label class="custom-label">
+              اعمال تا تاریخ
+              <span class="text-danger">*</span>
+            </label>
+
+            <app-persian-datetime-picker
+              [formControl]="toDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+          </div>
+
+        </div>
+
+        <div class="row">
+          <div class="col-md-12 col-sm-12">
+            <label class="custom-label">
+              توضیحات
+            </label>
+
+            <textarea
+              formControlName="comment"
+              class="textbox"
+              rows="4"
+              placeholder="توضیحات خود را وارد کنید">
+            </textarea>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-md-12 action-buttons">
+
+            <button style="margin: 5px;"
+              class="btn-custom btn-custom-primary"
+              type="submit"
+              [disabled]="updateWatchlistForm.invalid || submitting">
+
+              <mat-icon>
+                {{ submitting ? 'hourglass_top' : 'save' }}
+              </mat-icon>
+
+              {{ submitting ? 'در حال ثبت...' : 'ثبت تغییرات' }}
+            </button>
+
+            <button style="margin: 5px;"
+              class="btn-custom btn-custom-secondary"
+              type="button"
+              (click)="backToList()"
+              [disabled]="submitting">
+
+              <mat-icon>arrow_back</mat-icon>
+              بازگشت
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>

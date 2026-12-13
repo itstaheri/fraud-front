@@ -1,0 +1,171 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>{{title}}</label> 
+</div>
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12" >
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+       <div class="col-md-3 col-sm-12">
+        <label class="custom-label">صنف تکمیلی</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="mccs"
+          [formControl]="shaparakMCCLevel2Control"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">ریسک</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="riskLevel"
+          [formControl]="riskLevelControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">نوع مشتری</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="personType"
+          [formControl]="personTypeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+        <div class="col-md-3 col-sm-12">
+        <label class="custom-label">کد/شناسه ملی/کد فراگیر</label>
+        <input  formControlName="nationalID" class="textbox" type="text"  />
+      </div>
+       <div class="col-md-3 col-sm-12">
+        <label class="custom-label">نمره ریسک از</label>
+        <input  formControlName="riskScoreFrom" class="textbox" type="number" placeholder="بزرگتر مساوی"  />
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">نمره ریسک تا</label>
+        <input  formControlName="riskScoreTo" class="textbox" type="number" placeholder="کوچکتر مساوی"  />
+      </div>
+<div class="col-md-3 col-sm-12">
+        <label class="custom-label">کدرهگیری</label>
+        <input  formControlName="traceNo" class="textbox" type="number" />
+      </div>
+       <div class="col-md-3 col-sm-12">
+        <label class="custom-label">استان</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="provinces"
+          [formControl]="provincePKControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="true"
+          (selectionChange)="getCities($event)"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شهر</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="cities"
+          [formControl]="cityPKControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="true"
+          [mode]="'multiple'"
+          
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      
+    
+<div class="col-md-12 col-sm-12 ">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableHorizontalScroll]="true"
+  [ReportExport]="reportExport"
+ [enableRowSelection]="true"
+ [showFinancialReportButton]="true"
+ [financialExportBaseField]="'nationalID'"
+ [behaviorInspectionBaseField]="'nationalID'"
+  [featureArgumentTypeId]="null"
+ [amlCode]="amlCode"
+     [ReportTypeId]="ReportTypeId"
+
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">
+</app-sleek-table>
+</div>
+
+
+<ng-template #detailModal>
+  <div dir="rtl">
+    <div class="modal-header custom-modal-header">
+      <div class="d-flex justify-content-between w-100 align-items-center">
+        <h1 class="modal-title fs-5 custom-modal-title">
+          <mat-icon class="me-2">analytics</mat-icon>
+گزارش جزییات پروفایل ریسک متقاضی - کد ملی : {{selectedNationalId}}  کد رهگیری : {{selectedTraceNo}} 
+       </h1>
+        <button type="button" class="btn-close-modal" (click)="closeModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+    
+    <div class="modal-body custom-modal-body">
+      <app-applicant-risk-profile-detail-report
+        *ngIf="selectedMerchantPK" 
+        [nationalId]="selectedNationalId"
+        [traceNo]="selectedTraceNo"
+        [amlCode]="amlCode"
+        [merchantRequestPk]="selectedMerchantPK">
+        
+      </app-applicant-risk-profile-detail-report>
+    </div>
+  </div>
+</ng-template>

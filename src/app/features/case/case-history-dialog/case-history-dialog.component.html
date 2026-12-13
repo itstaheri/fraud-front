@@ -1,0 +1,29 @@
+<div class="history-dialog" dir="rtl">
+  <div class="dialog-header">
+    <mat-icon>history</mat-icon>
+    <h2>تاریخچه پرونده {{ data.caseNumber || '' }}</h2>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <app-sleek-table
+      [columns]="columns"
+      [data]="histories"
+      [ReportExport]="reportExport"
+      [enableHorizontalScroll]="true"
+      (loadMore)="onLoadMore()"
+      (sortChange)="onSortChange($event)">
+    </app-sleek-table>
+
+    <div class="empty-state" *ngIf="!loading && histories.length === 0">
+      <mat-icon>info</mat-icon>
+      <span>تاریخچه‌ای برای این پرونده ثبت نشده است</span>
+    </div>
+
+    <div class="loading-spinner" *ngIf="loading && histories.length === 0">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  </div>
+</div>

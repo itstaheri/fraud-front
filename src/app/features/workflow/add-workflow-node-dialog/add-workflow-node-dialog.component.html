@@ -1,0 +1,143 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>
+    <mat-icon>person</mat-icon>
+    افزودن کاربر جدید به زنجیره
+  </h2>
+
+  <mat-dialog-content [formGroup]="nodeForm" dir="rtl" style="    font-family: 'IRANSans' ;">
+    <div class="form-field">
+      <label>
+        <span class="label-icon">🔍</span>
+        انتخاب کاربر
+      </label>
+      <app-multi-select-dropdown 
+        [options]="userOptions"  
+        formControlName="userId"
+        id="select-user"
+        [mode]="'single'"
+        (searchChange)="onUserSearch($event)"
+        class="enhanced-dropdown">
+      </app-multi-select-dropdown>
+    </div>
+<!-- 
+    <div class="form-check-field card-hover"  >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canAcceptTargets">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت تایید و پذیرش 
+        </span>
+      </label>
+    </div> -->
+  <div class="form-check-field card-hover"  *ngIf="data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canChangeToReview">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت تغییر وضعیت به درانتظار بررسی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasActionAndScope">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج اقدام و دامنه/زیرگزینه
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasHandlingResult">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نتیجه رسیدگی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasInspectionResult">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نتیجه بررسی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf=" data.parentId == null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasManagerDecision">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج تصمیم مدیر
+        </span>
+      </label>
+    </div>
+       
+     <div class="form-check-field card-hover"  *ngIf="data.parentId != null"  >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasViolationType">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نوع تخلف
+        </span>
+      </label>
+    </div>
+    <div class="form-check-field card-hover" *ngIf=" data.parentId == null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canAutoRefer" [checked]="true">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت ارجاع خودکار
+        </span>
+      </label>
+    </div>
+
+    <div class="form-radio-field" *ngIf="data.parentId != null">
+      <div class="radio-header">
+        <span class="radio-header-icon">⚙️</span>
+        نحوه افزودن کاربر
+      </div>
+      <div class="radio-options">
+        <div class="radio-option">
+          <label class="radio modern-radio">
+            <input type="radio" formControlName="asNewParent" [value]="false" [checked]="true">
+            <span class="radiomark"></span>
+            <span class="radio-label">
+              <span class="radio-icon">📎</span>
+              <div class="radio-text">
+                <strong>افزودن به صورت زیرمجموعه</strong>
+                <small style="font-size: 10px;">کاربر به عنوان زیرمجموعه والد فعلی اضافه می‌شود</small>
+              </div>
+            </span>
+          </label>
+        </div>
+        <div class="radio-option" *ngIf="hasParentChildren">
+          <label class="radio modern-radio">
+            <input type="radio" formControlName="asNewParent" [value]="true">
+            <span class="radiomark"></span>
+            <span class="radio-label">
+              <span class="radio-icon">🔗</span>
+              <div class="radio-text">
+                <strong>افزودن به صورت مستقل</strong>
+                <small style="font-size: 10px;">کاربر به عنوان یک شاخه مستقل اضافه می‌شود</small>
+              </div>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" (click)="onCancel()">
+      <span class="btn-icon">✕</span>
+      انصراف
+    </button>
+    <button class="btn-save" [disabled]="nodeForm.invalid || loadingUsers" (click)="onSave()">
+      <span class="btn-icon">{{ loadingUsers ? '⏳' : '💾' }}</span>
+      {{ loadingUsers ? 'در حال ذخیره...' : 'ثبت کاربر' }}
+    </button>
+  </mat-dialog-actions>
+</div>

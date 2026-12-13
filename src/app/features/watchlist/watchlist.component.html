@@ -1,0 +1,161 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{ title }}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (ngSubmit)="search()" [formGroup]="searchForm">
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع لیست</label>
+
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="listTypes"
+              [formControl]="listTypeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">خصوصیت</label>
+
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="propertyNames"
+              [formControl]="propertyNameControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">مقدار</label>
+
+          <input
+            id="propertyValue"
+            [formControl]="propertyValueControl"
+            class="textbox"
+            type="text"
+            placeholder="مقدار مورد نظر" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label
+            title="درصورتی که این فیلد خالی بماند، هیچ فیلتری روی «اعمال از تاریخ» و «اعمال تا تاریخ» انجام نمی‌شود"
+            class="custom-label">
+            نوع اعمال
+          </label>
+
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="permanentTypes"
+              [formControl]="isPermanentControl"
+              placeholder="انتخاب کنید"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <div
+          class="col-md-3 col-sm-12"
+          *ngIf="showDateFields">
+
+          <label class="custom-label">
+            اعمال از تاریخ
+          </label>
+
+          <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="fromDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+          </div>
+        </div>
+
+        <div
+          class="col-md-3 col-sm-12"
+          *ngIf="showDateFields">
+
+          <label class="custom-label">
+            اعمال تا تاریخ
+          </label>
+
+          <div class="form-group">
+            <app-persian-datetime-picker
+              [formControl]="toDateControl"
+              [disableTime]="true"
+              placeholder="انتخاب تاریخ">
+            </app-persian-datetime-picker>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col-md-12 col-sm-12 search-actions">
+        <button
+          class="btn-custom btn-custom-primary"
+          type="submit"
+          [disabled]="loading">
+
+          <mat-icon>search</mat-icon>
+          جستجو
+        </button>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toolbar">
+
+  <button style="margin: 5px; " *ngIf="((userConfig?.insertableListTypes?.length ?? 0) > 0 )"
+    class="btn-custom btn-custom-primary"
+    [routerLink]="['/watchlist/add']">
+
+    <mat-icon>add</mat-icon>
+    جدید
+  </button>
+
+  <button  *ngIf="((userConfig?.changeListTypeAllowedSourceDestinationPairs?.length ?? 0) > 0 )"
+    type="button"
+    class="btn-custom btn-custom-secondary"
+    (click)="openBulkChangeTypeModal()">
+
+    <mat-icon>swap_horiz</mat-icon>
+    انتقال گروهی
+  </button>
+
+  <span
+    *ngIf="totalRecordCount > 0"
+    class="total-count">
+
+  </span>
+
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [enableRowSelection]="true"
+    [loading]="loading"
+    [hasMoreData]="hasMoreData"
+    [ReportExport]="reportExport"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>

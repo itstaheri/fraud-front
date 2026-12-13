@@ -1,0 +1,802 @@
+// workflow-correlation-diagram.component.scss
+/* ==============================================
+   WORKFLOW CORRELATION DIAGRAM - MODERN & USER-FRIENDLY
+   ============================================== */
+
+$primary: #2563eb;
+$primary-light: #60a5fa;
+$primary-dark: #1e40af;
+$success: #10b981;
+$danger: #ef4444;
+$warning: #f59e0b;
+$bg-light: #f8fafc;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$border-color: #e2e8f0;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+$shadow-glow: 0 0 20px rgba(37, 99, 235, 0.3);
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spinning {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.diagram-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $bg-light;
+}
+
+.slug {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: white;
+  border-bottom: 1px solid $border-color;
+  box-shadow: $shadow-sm;
+  z-index: 100;
+
+  mat-icon {
+    color: $primary;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  label {
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+    
+    span {
+      color: rgba(255, 0, 0, 0.877);
+    }
+  }
+}
+
+.main-layout {
+  flex: 1;
+  display: flex;
+
+  overflow: hidden;
+}
+
+.diagram-container {
+  flex: 1;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.diagram-canvas {
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(37, 99, 235, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+    radial-gradient(#cbd5e1 0.7px, #f8fafc 0.7px);
+  background-size: 
+    100% 100%,
+    100% 100%,
+    24px 24px;
+  cursor: grab;
+  position: relative;
+  
+  &:active {
+    cursor: grabbing;
+  }
+  
+  &.panning {
+    cursor: grabbing;
+  }
+}
+
+.zoom-controls {
+  position: relative;
+  top: 24px;
+  right: 24px;
+  width: 140px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: white;
+  padding: 6px 8px;
+  border-radius: 50px;
+  box-shadow: $shadow-lg;
+  
+  .zoom-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    color: $text-secondary;
+    
+    &:hover {
+      background: rgba(37, 99, 235, 0.1);
+      color: $primary;
+      transform: scale(1.1);
+    }
+    
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+  
+  .zoom-level {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-primary;
+    min-width: 45px;
+    text-align: center;
+    user-select: none;
+  }
+}
+
+.canvas-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+
+.connections-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+  
+  .connection-line {
+    stroke-width: 2;
+    stroke-dasharray: 6,4;
+    
+    &.workflow-line {
+      stroke: $primary;
+      opacity: 0.5;
+    }
+    
+    &.terminal-line {
+      stroke: $warning;
+      opacity: 0.4;
+    }
+  }
+}
+
+// Workflow Nodes
+.workflow-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+  animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  
+  &:hover {
+    transform: scale(1.05);
+    
+    .node-icon {
+      animation: pulse 2s infinite;
+      box-shadow: $shadow-glow;
+    }
+  }
+  
+  &.selected {
+    .node-icon {
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
+    }
+  }
+  
+  &.expanded {
+    .node-icon {
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    }
+  }
+  
+  .node-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+    box-shadow: $shadow-md;
+    
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: white;
+    }
+  }
+  
+  .node-info {
+    text-align: center;
+    background: white;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 100px;
+    
+    .node-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: $text-primary;
+      margin-bottom: 2px;
+    }
+    
+    .node-subtitle {
+      font-size: 11px;
+      color: $primary;
+      font-weight: 600;
+    }
+  }
+  
+  .count-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    background: $danger;
+    color: white;
+    border-radius: 11px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+  }
+  
+  .expand-indicator {
+    position: absolute;
+    bottom: -10px;
+    background: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+    
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: $text-secondary;
+    }
+  }
+}
+
+// Correlation Nodes
+.correlation-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: $shadow-sm;
+  border: 1px solid $border-color;
+  z-index: 5;
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: $shadow-glow;
+    border-color: rgba(37, 99, 235, 0.3);
+  }
+  
+  &.selected {
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px $primary;
+  }
+  
+  &.expanded {
+    border-color: $primary;
+  }
+  
+  .correlation-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, $primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: white;
+    }
+  }
+  
+  .correlation-info {
+    .correlation-id {
+      font-size: 11px;
+      font-weight: bold;
+      color: $text-primary;
+    }
+    
+    .correlation-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: $text-secondary;
+      
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+    }
+  }
+  
+  .terminal-count-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    background: $warning;
+    color: white;
+    border-radius: 9px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .expand-indicator {
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: $text-secondary;
+    }
+  }
+}
+
+// Terminal Nodes
+.terminal-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
+  border: 1px solid $border-color;
+  z-index: 3;
+  animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+  
+  &.selected {
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px $primary;
+  }
+  
+  .terminal-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  
+  .terminal-info {
+    .terminal-id {
+      font-size: 10px;
+      font-weight: bold;
+      color: $text-primary;
+    }
+    
+    .terminal-status {
+      font-size: 9px;
+      color: $text-secondary;
+    }
+  }
+}
+
+// Detail Sidebar
+.detail-sidebar {
+  background: white;
+  border-left: 1px solid $border-color;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.05);
+  overflow-y: auto;
+  z-index: 50;
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+  }
+  
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid $border-color;
+    
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      
+      mat-icon {
+        color: $primary;
+      }
+      
+      h3 {
+        margin: 0;
+        font-size: 16px;
+        color: $text-primary;
+      }
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: $text-secondary;
+      transition: color 0.2s ease;
+      
+      &:hover {
+        color: $danger;
+      }
+    }
+  }
+  
+  .sidebar-content {
+    padding: 16px 20px;
+  }
+  
+  .detail-section {
+    margin-bottom: 24px;
+    
+    h4 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: $primary;
+      font-weight: 600;
+    }
+  }
+  
+  .detail-card {
+    background: $bg-light;
+    border-radius: 12px;
+    padding: 16px;
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+      
+      span {
+        color: $text-secondary;
+      }
+      
+      strong {
+        color: $text-primary;
+        font-weight: 600;
+      }
+      
+      .badge {
+        padding: 4px 8px;
+        border-radius: 6px;
+        color: white;
+        font-size: 11px;
+        font-weight: 600;
+        
+        &.badge-blue {
+          background: $primary;
+        }
+      }
+    }
+  }
+  
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: $primary;
+    }
+    
+    div {
+      display: flex;
+      flex-direction: column;
+      
+      strong {
+        color: $text-primary;
+        font-size: 13px;
+      }
+      
+      span {
+        color: $text-secondary;
+        font-size: 11px;
+      }
+    }
+  }
+  
+  .correlation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    
+    .correlation-item {
+      background: white;
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        border-color: $primary;
+        box-shadow: $shadow-sm;
+      }
+      
+      .correlation-item-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        
+        mat-icon {
+          color: $primary;
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+        
+        strong {
+          color: $text-primary;
+          font-size: 13px;
+        }
+      }
+      
+      .correlation-item-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        .badge {
+          padding: 4px 8px;
+          border-radius: 6px;
+          color: white;
+          font-size: 11px;
+        }
+        
+        span:last-child {
+          color: $text-secondary;
+          font-size: 11px;
+        }
+      }
+    }
+  }
+  
+  .terminal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    
+    .terminal-item {
+      background: white;
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        border-color: $primary;
+        box-shadow: $shadow-sm;
+      }
+      
+      .terminal-item-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        
+        .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+        }
+        
+        strong {
+          color: $text-primary;
+          font-size: 13px;
+        }
+      }
+      
+      .terminal-item-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        span {
+          color: $text-secondary;
+          font-size: 11px;
+        }
+      }
+    }
+  }
+}
+
+// Loading
+.loading-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 100;
+  
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: $primary;
+    
+    &.spinning {
+      animation: spinning 1s linear infinite;
+    }
+  }
+  
+  p {
+    margin-top: 8px;
+    color: $text-primary;
+    font-weight: 600;
+  }
+}
+
+// Empty State
+.empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #cbd5e1;
+  }
+  
+  h3 {
+    margin: 16px 0 8px;
+    color: $text-primary;
+  }
+}
+
+// Tooltip
+.custom-tooltip {
+  position: fixed;
+  z-index: 10000;
+  padding: 16px;
+  background: rgba(30, 41, 59, 0.95);
+  color: white;
+  border-radius: 12px;
+  font-size: 12px;
+  pointer-events: none;
+  box-shadow: $shadow-lg;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-right-color: rgba(30, 41, 59, 0.95);
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
+  }
+  
+  .detail-sidebar {
+    border-left: none;
+    border-top: 1px solid $border-color;
+    max-height: 50vh;
+  }
+  
+  .workflow-node {
+    .node-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+    }
+  }
+}
+
+.enter-button{
+    background-color: #609efa;
+    text-decoration: none;
+    color: white;
+    font-size: 12px;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 30px;
+
+  
+}
+  .enter-button:hover{
+            background-color: #0e3361;
+
+    }

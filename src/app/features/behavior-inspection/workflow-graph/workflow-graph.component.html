@@ -1,0 +1,487 @@
+<div class="workflow-timeline-page" dir="rtl">
+<div class="slug">
+    <mat-icon>account_tree</mat-icon>
+    <label>مسیر ارجاعات فرایند بازرسی</label>
+  </div>
+  <!-- =========================================================
+       Header
+       ========================================================= -->
+  <header class="page-header">
+    
+    <div class="header-actions">
+      <button mat-stroked-button class="soft-button" (click)="expandAll()">
+        <mat-icon>unfold_more</mat-icon>
+        باز کردن همه
+      </button>
+
+      <button mat-stroked-button class="soft-button" (click)="collapseAll()">
+        <mat-icon>unfold_less</mat-icon>
+        بستن همه
+      </button>
+
+      <button mat-flat-button class="primary-button" (click)="load()">
+        <mat-icon>refresh</mat-icon>
+        بروزرسانی
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       Stats
+       ========================================================= -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <mat-icon>device_hub</mat-icon>
+      </div>
+
+      <div>
+        <span class="stat-value">{{ stats.instances }}</span>
+        <span class="stat-label">نود ارجاع</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon cyan">
+        <mat-icon>my_location</mat-icon>
+      </div>
+
+      <div>
+        <span class="stat-value">{{ stats.targets }}</span>
+        <span class="stat-label">مورد</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon indigo">
+        <mat-icon>check</mat-icon>
+      </div>
+
+      <div>
+        <span class="stat-value">{{ stats.actions }}</span>
+        <span class="stat-label">اقدام ثبت‌شده</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon sky">
+        <mat-icon>group</mat-icon>
+      </div>
+
+      <div>
+        <span class="stat-value">{{ stats.users }}</span>
+        <span class="stat-label">کاربر درگیر</span>
+      </div>
+    </div>
+
+    <div class="stat-card danger">
+      <div class="stat-icon red">
+        <mat-icon>error_outline</mat-icon>
+      </div>
+
+      <div>
+        <span class="stat-value">{{ stats.targetsWithoutAction }}</span>
+        <span class="stat-label">مورد بدون اقدام</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       Main scrollable timeline
+       ========================================================= -->
+  <main class="timeline-shell">
+
+    @if (loading) {
+      <div class="state-box">
+        <div class="modern-spinner"></div>
+        <h3>در حال دریافت مسیر ارجاعات...</h3>
+        <p>اطلاعات نودها، تارگت‌ها و اقدام‌ها در حال آماده‌سازی است.</p>
+      </div>
+    }
+
+    @if (!loading && errorMessage) {
+      <div class="state-box error-state">
+        <div class="state-icon">
+          <mat-icon>cloud_off</mat-icon>
+        </div>
+
+        <h3>خطا در دریافت اطلاعات</h3>
+        <p>{{ errorMessage }}</p>
+
+        <button mat-flat-button class="primary-button" (click)="load()">
+          <mat-icon>refresh</mat-icon>
+          تلاش مجدد
+        </button>
+      </div>
+    }
+
+    @if (!loading && !errorMessage && timeline.length === 0) {
+      <div class="state-box">
+        <div class="state-icon">
+          <mat-icon>account_tree</mat-icon>
+        </div>
+
+        <h3>مسیر ارجاعی برای نمایش وجود ندارد</h3>
+        <p>برای این فرایند هنوز نود، تارگت یا اقدامی ثبت نشده است.</p>
+      </div>
+    }
+
+    @if (!loading && !errorMessage && timeline.length > 0) {
+      <div class="timeline-scroll">
+
+        <!-- Workflow start card -->
+        <section class="workflow-start-card">
+          <div class="start-icon">
+            <mat-icon>play_arrow</mat-icon>
+          </div>
+
+          <div class="start-content">
+            <div class="start-top">
+              <div>
+                <span class="section-kicker">شروع فرایند</span>
+              </div>
+
+             
+            </div>
+
+            <div class="start-meta">
+              <span>
+                <mat-icon>person</mat-icon>
+                آغازگر: {{ workflow?.starterUserName }}
+              </span>
+
+              <span>
+                <mat-icon>verified_user</mat-icon>
+                مالک: {{ workflow?.ownerUserName }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vertical journey -->
+        <section class="journey">
+
+          @for (
+            instance of timeline;
+            track instance.instanceId;
+            let index = $index;
+            let last = $last
+          ) {
+
+            <article
+              class="journey-item"
+              [class.is-last]="last"
+              [style.--depth]="instance.depth">
+
+              <!-- Rail -->
+              <div class="journey-rail">
+                <div class="rail-number">
+                  {{ instance.sequence }}
+                </div>
+
+                @if (!last) {
+                  <div class="rail-line"></div>
+                }
+              </div>
+
+              <!-- Content -->
+              <div class="journey-content">
+
+                <!-- Transfer label -->
+                <div class="transfer-card">
+                  <div class="transfer-icon">
+                    <mat-icon>
+                      {{ instance.parentInstanceId ? 'south' : 'flag' }}
+                    </mat-icon>
+                  </div>
+
+                  <div class="transfer-text">
+                    <strong>{{ getTransitionTitle(instance) }}</strong>
+                    <span>{{ getTransitionSubtitle(instance) }}</span>
+                  </div>
+                </div>
+
+                <!-- Instance / Node -->
+                <section class="instance-card">
+
+                  <button
+                    type="button"
+                    class="instance-header"
+                    (click)="toggleInstance(instance.instanceId)">
+
+                    <div class="instance-main">
+                      <div class="instance-icon">
+                        <mat-icon>device_hub</mat-icon>
+                      </div>
+
+                      <div class="instance-title-wrap">
+                        <div class="instance-title-row">
+                          <span class="node-label">نود ارجاع</span>
+                          <span class="track-code">#{{ instance.trackCode }}</span>
+                        </div>
+
+                        <h3>
+                          ارجاع به {{ instance.assignedUserName }}
+                        </h3>
+
+                        <div class="instance-subtitle">
+                          <span class="status-pill">
+                            {{ instance.statusTitle }}
+                          </span>
+
+                          <span>
+                            {{ instance.createDate || '-' }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="instance-summary">
+                      <span class="count-badge">
+                        {{ instance.targets.length }}
+                        مورد
+                      </span>
+
+                      <mat-icon class="expand-icon">
+                        {{
+                          isInstanceExpanded(instance.instanceId)
+                            ? 'expand_less'
+                            : 'expand_more'
+                        }}
+                      </mat-icon>
+                    </div>
+                  </button>
+
+                  @if (isInstanceExpanded(instance.instanceId)) {
+                    <div class="instance-body">
+
+                      @if (instance.description) {
+                        <div class="instance-description">
+                          <mat-icon>notes</mat-icon>
+                          <span>{{ instance.description }}</span>
+                        </div>
+                      }
+
+                      @if (instance.targets.length === 0) {
+                        <div class="empty-targets">
+                          <mat-icon>info_outline</mat-icon>
+                          تارگتی برای این نود ثبت نشده است.
+                        </div>
+                      }
+
+                      @if (instance.targets.length > 0) {
+                        <div class="targets-grid">
+
+                          @for (
+                            target of instance.targets;
+                            track target.targetId
+                          ) {
+                            <section
+                              class="target-card"
+                              [class.no-action]="target.actions.length === 0">
+
+                              <!-- Target header -->
+                              <button
+                                type="button"
+                                class="target-header"
+                                (click)="toggleTarget(target.targetId)">
+
+                                <div class="target-main">
+                                  <div
+                                    class="target-status-dot"
+                                    [ngClass]="getTargetStatusClass(target)">
+                                  </div>
+
+                                  <div>
+                                   
+                                    <h4>{{ target.targetValue }}</h4>
+
+                                    <div class="target-meta">
+                                      <span>{{ target.targetStatusTitle }}</span>
+                                      <span>{{ target.targetCreateDate }}</span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="target-actions-summary">
+                                  @if (target.actions.length > 0) {
+                                    <span class="action-count ok">
+                                      {{ target.actions.length }} اقدام
+                                    </span>
+                                  } @else {
+                                    <span class="action-count warning">
+                                      بدون اقدام
+                                    </span>
+                                  }
+
+                                  <mat-icon>
+                                    {{
+                                      isTargetExpanded(target.targetId)
+                                        ? 'expand_less'
+                                        : 'expand_more'
+                                    }}
+                                  </mat-icon>
+                                </div>
+                              </button>
+
+                              <!-- Actions -->
+                              @if (isTargetExpanded(target.targetId)) {
+                                <div class="target-body">
+
+                                  @if (target.actions.length === 0) {
+                                    <div class="no-action-box">
+                                      <div class="no-action-icon">
+                                        <mat-icon>priority_high</mat-icon>
+                                      </div>
+
+                                      <div>
+                                        <strong>هنوز اقدامی روی این تارگت ثبت نشده</strong>
+                                        <span>
+                                          این تارگت نیازمند بررسی یا ثبت نتیجه است.
+                                        </span>
+                                      </div>
+                                    </div>
+                                  }
+
+                                  @if (target.actions.length > 0) {
+                                    <div class="actions-list">
+
+                                      @for (
+                                        action of target.actions;
+                                        track action.actionId;
+                                        let actionIndex = $index
+                                      ) {
+                                        <div class="action-row">
+
+                                          <div class="action-sequence">
+                                            {{ actionIndex + 1 }}
+                                          </div>
+
+                                          <div class="action-card">
+                                            <div class="action-top">
+                                              <div>
+                                                <span class="action-kicker">
+                                                </span>
+
+                                                <h5>{{ getActionTitle(action) }}</h5>
+                                              </div>
+
+                                              <div class="actor-chip">
+                                                <mat-icon>person</mat-icon>
+                                                {{ action.issuerUserName }}
+                                              </div>
+                                            </div>
+
+                                            <div class="action-details">
+
+                                              @if (action.description) {
+                                                <div class="detail-row full">
+                                                  <span class="detail-label">توضیحات</span>
+                                                  <span class="detail-value">
+                                                    {{ action.description }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.inspectionResult) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">نتیجه بررسی</span>
+                                                  <span class="detail-value">
+                                                    {{ action.inspectionResult }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.violationType) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">نوع تخلف</span>
+                                                  <span class="detail-value">
+                                                    {{ action.violationType }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.managerDecisionTitle) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">نظر مدیر</span>
+                                                  <span class="detail-value">
+                                                    {{ action.managerDecisionTitle }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.actionAndScopeTitle) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">اقدام و دامنه</span>
+                                                  <span class="detail-value">
+                                                    {{ action.actionAndScopeTitle }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.handlingResultTitle) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">نتیجه رسیدگی</span>
+                                                  <span class="detail-value">
+                                                    {{ action.handlingResultTitle }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              @if (action.replyToActionId) {
+                                                <div class="detail-row">
+                                                  <span class="detail-label">پاسخ به اقدام</span>
+                                                  <span class="detail-value">
+                                                    #{{ action.replyToActionId }}
+                                                  </span>
+                                                </div>
+                                              }
+
+                                              <div class="detail-row">
+                                                <span class="detail-label">مالک اقدام</span>
+                                                <span class="detail-value">
+                                                  {{ action.ownerUserName }}
+                                                </span>
+                                              </div>
+
+                                              <div class="detail-row" >
+                                                <span class="detail-label">زمان اقدام</span>
+                                                <span class="detail-value" dir="ltr">
+                                                  {{ action.createDate || '-' }}
+                                                </span>
+                                              </div>
+
+                                            </div>
+                                          </div>
+                                        </div>
+                                      }
+
+                                    </div>
+                                  }
+
+                                </div>
+                              }
+
+                            </section>
+                          }
+
+                        </div>
+                      }
+
+                    </div>
+                  }
+
+                </section>
+              </div>
+            </article>
+          }
+
+       
+        </section>
+
+
+      </div>
+    }
+
+  </main>
+</div>

@@ -1,0 +1,50 @@
+<!-- workflow-replace-history-dialog.component.html -->
+<div class="history-dialog" dir="rtl">
+  <div class="dialog-header">
+    <h2>تاریخچه جایگزینی کاربر</h2>
+    <button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <div class="custom-form">
+      <form [formGroup]="searchForm" (submit)="search()">
+        <div class="row">
+          <div class="col-md-6 col-sm-12">
+            <label class="custom-label">تاریخ از</label>
+            <app-persian-datetime-picker 
+              formControlName="fromDate" 
+              [disableTime]="true">
+            </app-persian-datetime-picker>
+          </div>
+
+          <div class="col-md-6 col-sm-12">
+            <label class="custom-label">تاریخ تا</label>
+            <app-persian-datetime-picker 
+              formControlName="toDate" 
+              [disableTime]="true">
+            </app-persian-datetime-picker>
+          </div>
+
+          <div >
+            <button class="btn-custom btn-custom-primary" type="submit" [disabled]="loading">
+              <mat-icon>search</mat-icon>
+              جستجو
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-section mt-4">
+      <app-sleek-table
+        [columns]="columns"
+        [hasMoreData]="true"
+        [data]="historyItems"
+        [loading]="loading"
+        (loadMore)="onLoadMore()">
+      </app-sleek-table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+<div class="dialog-container" [formGroup]="bulkForm">
+  <h2 mat-dialog-title>
+    <mat-icon>edit_note</mat-icon>
+    <span>ویرایش گروهی</span>
+  </h2>
+
+  <mat-dialog-content style="font-family: IRANSans;">
+    <div *ngIf="loading" class="text-center p-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">در حال دریافت اطلاعات...</p>
+    </div>
+
+    <div class="search-filter-bar" *ngIf="!loading" >
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (input)="applyFilters()"
+          [ngModelOptions]="{standalone: true}"
+          placeholder="جستجو ..." 
+          class="search-input"
+        />
+        <button *ngIf="searchTerm" class="clear-search-btn" (click)="searchTerm = ''; applyFilters()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      
+      <div class="filter-row">
+        <div class="filter-buttons">
+          <button 
+            class="filter-btn" 
+            [class.active]="statusFilter === 'all'"
+            (click)="statusFilter = 'all'; applyFilters()">
+            <mat-icon>format_list_bulleted</mat-icon>
+            همه
+          </button>
+          <button 
+            class="filter-btn pending" 
+            [class.active]="statusFilter === 'pending'"
+            (click)="statusFilter = 'pending'; applyFilters()">
+            <mat-icon>hourglass_empty</mat-icon>
+            در انتظار بررسی
+          </button>
+           
+        <button
+        class="filter-btn action"
+        [class.active]="statusFilter === 'action'"
+        (click)="statusFilter = 'action'; applyFilters()">
+        <mat-icon>comment</mat-icon>
+        اقدام شده
+      </button>
+            <button 
+            class="filter-btn approved" 
+            [class.active]="statusFilter === 'approved'"
+            (click)="statusFilter = 'approved'; applyFilters()">
+            <mat-icon>check_circle</mat-icon>
+            تایید شده
+          </button>
+           <button
+        class="filter-btn rejected"
+        [class.active]="statusFilter === 'rejected'"
+        (click)="statusFilter = 'rejected'; applyFilters()">
+        <mat-icon>close_circle</mat-icon>
+        رد شده
+      </button>
+        </div>
+        
+        <div class="result-count" *ngIf="searchTerm || statusFilter !== 'all'">
+          <span class="count-badge">{{ targetDescArray.length }} نتیجه</span>
+          <button class="clear-all-btn" (click)="clearFilters()">
+            <mat-icon>filter_alt_off</mat-icon>
+            پاک کردن فیلترها
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th style="width: 5%;">موجودیت</th>
+            <th style="width: 5%;">آخرین نویسنده</th>
+            <th style="width: 5%;">نام پشتیبان</th>
+            <th style="width: 5%;">نام و نام خانوادگی پذیرنده</th>
+            <th style="width: 5%;">استان</th>
+            <th style="width: 5%;">شهر</th>
+            <th style="width: 5%;">نمایندگی</th>
+            <th style="width: 5%;">صنف</th>
+            <th style="width: 5%;">نام فروشگاه</th>
+            <th style="width: 5%;">شماره تلفن همراه پذیرنده</th>
+            <th style="width: 10%;">سطح عملکرد امتیاز پذیرنده</th>
+            <th style="width: 50%;">آخرین توضیحات</th>
+            <th style="width: 50%;">وضعیت</th>
+            <!-- <th *ngIf="canAcceptTerminals"  style="width: 15%; text-align: center;">وضعیت تایید</th> -->
+          </tr>
+        </thead>
+        <tbody formArrayName="targetDescArray">
+          <tr *ngFor="let row of targetDescArray.controls; let i = index" 
+              [formGroupName]="i"
+              [class.selected-row]="selectedRows.has(i)"
+              (click)="onRowClick($event, i)">
+            <td>
+              <span class="readonly-cell">{{ row.get('targetValue')?.value }}</span>
+            </td>
+            <td class="text-muted">
+              {{ row.get('authorFullname')?.value || '---' }}
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('supporterFullName')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('merchantFullName')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('provinceName')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('cityName')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('acqAgencyName')?.value }}</span>
+            </td>
+              <td>
+              <span class="readonly-cell">{{ row.get('parentShaparakMCCTitle')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('storeName')?.value }}</span>
+            </td>
+            <td>
+              <span class="readonly-cell">{{ row.get('merchantMobileNo')?.value }}</span>
+            </td>
+             <td>
+              <span class="readonly-cell">{{ row.get('levelTypeMerchantScoreTitelEn')?.value }}</span>
+            </td>
+            <td style="position: relative;" 
+                [attr.data-row-index]="i"
+                [attr.data-field]="'description'">
+              <input type="text" 
+                     class="table-input" 
+                     formControlName="description"
+                     [class.drag-target]="isDragging && dragEndCell?.rowIndex === i && dragEndCell?.fieldName === 'description'"
+                     (focus)="onCellFocus(i, 'description')"
+                     (keydown)="onKeyDown($event, i, 'description')">
+              
+              <div class="fill-handle"
+                   (mousedown)="onMouseDown(i, 'description', $event)"
+                   (mouseenter)="onFillHandleHover(i, 'description')"
+                   title="برای کپی کردن به سلول‌های پایین بکشید">
+              </div>
+            </td>
+            <td>{{ row.get('statusTitle')?.value }}</td>
+            <!-- <td *ngIf="canAcceptTerminals"   style="text-align: center;">
+              <label class="custom-checkbox">
+                <input type="checkbox" formControlName="isAccepted">
+                <span class="checkmark"></span>
+              </label>
+            </td> -->
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="no-results" *ngIf="targetDescArray.length === 0">
+        <mat-icon>search_off</mat-icon>
+        <p>نتیجه‌ای با این مشخصات یافت نشد</p>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" mat-dialog-close>انصراف</button>
+    <button *ngIf="enableExportExcelButton" type="button" class="btn-excel" (click)="exportToExcel()">
+      <mat-icon>file_download</mat-icon> خروجی اکسل
+    </button>
+    <button class="btn-save" (click)="saveChanges()" [disabled]="loadingSave">
+      <mat-icon *ngIf="!loadingSave">save</mat-icon>
+      {{ loadingSave ? 'در حال ثبت...' : 'ذخیره تغییرات' }}
+    </button>
+  </mat-dialog-actions>
+</div>

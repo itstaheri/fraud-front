@@ -1,0 +1,24 @@
+<div class="slug">
+  <mat-icon >chevron_left</mat-icon>
+  <label >لیست نشانگر ها</label>
+</div>
+ <div *ngIf="auth.hasPermissionContains('AddFlag')" class="header-actions mb-4 text-left">
+        <button  class="btn-custom btn-custom-primary" [routerLink]="['/flag/add']">
+            <mat-icon>add</mat-icon>
+            افزودن نشانگر جدید
+        </button>
+    </div>
+<div class="page-container">
+
+
+   <div class="table-section">
+  <app-sleek-table
+ [columns]="columns"
+ [data]="flags"
+ [enableHorizontalScroll]="true"
+ (loadMore)="onLoadMore()"
+ (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">>
+</app-sleek-table>
+  </div> 
+</div>

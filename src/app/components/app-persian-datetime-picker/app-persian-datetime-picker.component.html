@@ -1,0 +1,208 @@
+<div class="datetime-picker-container" #container>
+
+  <div class="input-wrapper" (click)="togglePicker()">
+    <div class="icon"><mat-icon>date_range</mat-icon></div>
+
+    <input
+      type="text"
+      [value]="displayValue"
+      readonly
+      [placeholder]="computedPlaceholder"
+      class="datetime-input"
+      [class.active]="isPickerOpen"
+    >
+
+    <div class="clear-btn" *ngIf="displayValue" (click)="clearSelection($event)">
+      ✕
+    </div>
+  </div>
+
+  <div class="picker-modal" [class.show]="isPickerOpen">
+
+    <!-- Header -->
+    <div class="picker-header">
+      <div class="header-title">
+        <span class="icon"><mat-icon>date_range</mat-icon></span>
+        <ng-container *ngIf="JustYear">انتخاب سال</ng-container>
+        <ng-container *ngIf="JustYearMonth">انتخاب سال و ماه</ng-container>
+        <ng-container *ngIf="!JustYear && !JustYearMonth">
+          {{ disableTime ? 'انتخاب تاریخ' : 'انتخاب تاریخ و زمان' }}
+        </ng-container>
+      </div>
+      <button class="close-btn" type="button" (click)="closePicker()">✕</button>
+    </div>
+
+    <!-- View tabs for datetime mode -->
+    <div class="view-tabs" *ngIf="!disableTime && !JustYear && !JustYearMonth">
+      <button type="button"
+        class="tab-btn"
+        [class.active]="currentView === 'date'"
+        (click)="switchView('date')">
+        📅 تاریخ
+      </button>
+
+      <button type="button"
+        class="tab-btn"
+        [class.active]="currentView === 'time'"
+        (click)="switchView('time')"
+        [disabled]="selectedDate.year === 0">
+        ⏰ زمان
+      </button>
+    </div>
+
+<!-- Year Selection View -->
+<div class="year-section" *ngIf="currentView === 'year'">
+  <div class="year-grid">
+    <div
+      *ngFor="let year of yearList"
+      class="year-item"
+      [class.selected]="isYearSelected(year)"
+      (click)="selectYear(year)">
+      {{ year }}
+    </div>
+  </div>
+</div>
+
+<!-- Year-Month Selection View -->
+<div class="yearmonth-section" *ngIf="currentView === 'yearMonth'">
+  <div class="yearmonth-header">
+    <button type="button" class="back-btn" (click)="goBackToYearSelection()">
+      ← بازگشت به انتخاب سال
+    </button>
+    <div class="selected-year-display">
+      سال انتخاب شده: {{ currentYear }}
+    </div>
+  </div>
+  
+  <div class="month-grid">
+    <div
+      *ngFor="let month of persianMonths; let i = index"
+      class="month-item"
+      [class.selected]="isMonthSelected(i + 1)"
+      (click)="selectMonth(i + 1)">
+      {{ month }}
+    </div>
+  </div>
+</div>
+    <!-- Date Section (original calendar) -->
+    <div class="date-section" *ngIf="currentView === 'date' && !JustYear && !JustYearMonth">
+
+      <div class="calendar-nav">
+        <button type="button" class="nav-btn" (click)="changeYear(-1)">««</button>
+        <button type="button" class="nav-btn" (click)="changeMonth(-1)">«</button>
+
+        <div class="current-month-year">
+          {{ persianMonths[currentMonth - 1] }} {{ currentYear }}
+        </div>
+
+        <button type="button" class="nav-btn" (click)="changeMonth(1)">»</button>
+        <button type="button" class="nav-btn" (click)="changeYear(1)">»»</button>
+      </div>
+
+      <div class="week-days">
+        <div class="week-day" *ngFor="let day of weekDays">{{ day }}</div>
+      </div>
+
+      <div class="calendar-grid">
+        <div
+          *ngFor="let day of calendarDays"
+          class="calendar-day"
+          [class.selected]="isSelected(day)"
+          [class.today]="isToday(day)"
+          [class.empty]="day === null"
+          (click)="selectDay(day)">
+          {{ day }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Section (original) -->
+    <div class="time-section" *ngIf="currentView === 'time' && !disableTime && !JustYear && !JustYearMonth">
+
+      <div class="time-display">
+        {{ selectedHour.toString().padStart(2,'0') }}:{{ selectedMinute.toString().padStart(2,'0') }}
+      </div>
+
+      <div class="time-selectors">
+
+        <!-- دقیقه -->
+        <div class="time-selector">
+          <label>دقیقه</label>
+          <div class="time-scroller">
+            <div *ngFor="let minute of getMinutes()"
+              class="time-option"
+              [class.selected]="minute === selectedMinute"
+              (click)="selectTime(selectedHour, minute)">
+              {{ minute.toString().padStart(2,'0') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- ساعت -->
+        <div class="time-selector">
+          <label>ساعت</label>
+          <div class="time-scroller">
+            <div *ngFor="let hour of getHours()"
+              class="time-option"
+              [class.selected]="hour === selectedHour"
+              (click)="selectTime(hour, selectedMinute)">
+              {{ hour.toString().padStart(2,'0') }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+<div class="picker-footer">
+  <button type="button" class="footer-btn secondary" (click)="closePicker()">
+    انصراف
+  </button>
+
+  <!-- Footer for JustYear mode -->
+  <ng-container *ngIf="JustYear && currentView === 'year'">
+    <button type="button"
+      class="footer-btn primary"
+      [disabled]="!selectedDate.year"
+      (click)="confirmSelection()">
+      تأیید
+    </button>
+  </ng-container>
+
+  <!-- Footer for JustYearMonth mode -->
+  <ng-container *ngIf="JustYearMonth">
+    <!-- وقتی در حالت انتخاب سال هستیم -->
+    <ng-container *ngIf="currentView === 'year'">
+      <button type="button"
+        class="footer-btn primary"
+        [disabled]="!selectedDate.year"
+        (click)="switchView('yearMonth')">
+        انتخاب ماه ›
+      </button>
+    </ng-container>
+    
+    <!-- وقتی در حالت انتخاب ماه هستیم - دکمه تأیید نمی‌خواد چون با انتخاب ماه بسته میشه -->
+  </ng-container>
+
+  <!-- Footer for normal mode -->
+  <ng-container *ngIf="!JustYear && !JustYearMonth">
+    <button type="button"
+      class="footer-btn primary"
+      *ngIf="!disableTime || currentView === 'date'"
+      [disabled]="selectedDate.year === 0"
+      (click)="disableTime ? selectDateOnly() : confirmSelection()">
+      {{ disableTime ? 'انتخاب تاریخ' : 'تأیید' }}
+    </button>
+
+    <button type="button"
+      class="footer-btn next"
+      *ngIf="!disableTime && currentView === 'date' && selectedDate.year !== 0"
+      (click)="switchView('time')">
+      انتخاب زمان ›
+    </button>
+  </ng-container>
+</div>
+
+  </div>
+</div>

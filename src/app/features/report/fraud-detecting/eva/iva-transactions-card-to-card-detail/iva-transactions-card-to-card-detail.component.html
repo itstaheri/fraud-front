@@ -1,0 +1,53 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>نوع تراکنش های مشکوک ایوا</label> 
+</div>
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl" required="الزامی" 
+          [disableTime]="false"
+          placeholder="تاریخ و زمان را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker required="الزامی"
+          [formControl]="toDateControl"
+          [disableTime]="false"
+          placeholder="تاریخ و زمان را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+
+
+     
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">Ip</label>
+        <input required="الزامی" formControlName="clientIP" class="textbox" type="text" placeholder="172.0.0.1">
+      </div>
+
+        <div class="col-md-12 col-sm-12 ">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableHorizontalScroll]="false"
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">
+</app-sleek-table>
+</div>

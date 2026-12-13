@@ -1,0 +1,53 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{ title }}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+        <!-- تاریخ -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="dateControl"
+            [JustYearMonth]="true"
+            placeholder="انتخاب سال و ماه">
+          </app-persian-datetime-picker>
+        </div>
+
+        <!-- دکمه جستجو -->
+        <div class="col-md-12 col-sm-12">
+          <button
+            class="btn-custom btn-custom-primary"
+            type="button"
+            (click)="search()"
+            [disabled]="loading">
+            <span
+              *ngIf="loading"
+              class="spinner-border spinner-border-sm"
+              role="status"
+              aria-hidden="true"></span>
+            جستجو
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section mt-4">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [loading]="loading"
+    [hasMoreData]="hasMoreData"
+    [ReportTypeId]="ReportTypeId"
+    [amlCode]="amlCode"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>

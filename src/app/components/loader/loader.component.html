@@ -1,0 +1,18 @@
+<!-- components/loader/loader.component.html -->
+<div class="loader-overlay" *ngIf="isLoading$ | async">
+  <div class="loader-container">
+    <!-- انتخاب یکی از لودرها -->
+    
+    <!-- Option 1: Simple Spinner -->
+    <div class="spinner"></div>
+    
+    <!-- Option 2: Dot Loader -->
+    <!-- <div class="dot-loader">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div> -->
+    
+    <p class="loading-text">در حال پردازش...</p>
+  </div>
+</div>

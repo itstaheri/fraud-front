@@ -1,0 +1,121 @@
+<div class="slug">
+  <mat-icon>account_tree</mat-icon>
+  <label>مدیریت زنجیره  <span style="color: rgb(26, 64, 121);">{{workflowTitle}}</span></label>
+</div>
+
+<div class="page-container">
+  <div class="diagram-canvas" 
+       #diagramCanvas
+       (mousedown)="startPan($event)"
+       (mousemove)="onPan($event)"
+       (mouseup)="endPan()"
+       (mouseleave)="endPan()"
+       (wheel)="onWheel($event)"
+       [class.panning]="isPanning">
+    
+    <!-- Zoom Controls -->
+    <div class="zoom-controls">
+      <button class="zoom-btn" (click)="zoomIn()" title="بزرگنمایی">
+        <mat-icon>add</mat-icon>
+      </button>
+      <span class="zoom-level">{{ Math.round(scale * 100) }}%</span>
+      <button class="zoom-btn" (click)="zoomOut()" title="کوچک‌نمایی">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <button class="zoom-btn" (click)="resetView()" title="بازنشانی">
+        <mat-icon>center_focus_strong</mat-icon>
+      </button>
+    </div>
+
+    <div class="canvas-wrapper" 
+         #canvasWrapper
+         
+         [style.transform]="'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + scale + ')'">
+      
+      @if (nestedChains.length === 0) {
+        <div *ngIf="auth.hasPermissionContains('AddWorkflowUserChains')" class="empty-state">
+          <button class="btn-custom btn-custom-primary" (click)="addNewStep(null,null,null,workflowId)">
+            <mat-icon>add</mat-icon> تعریف نقطه شروع
+          </button>
+        </div>
+      }
+
+      <div class="tree">
+        <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: nestedChains }"></ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #nodeTemplate let-nodes >
+  <ul>
+    @for (node of nodes; track node.id) {
+      <li>
+        <div class="node-card" [ngClass]="{'currentUserStep' : node.isCurrentUser == true}">
+          <div class="node-header" [class.is-root]="!node.parentId">
+            <mat-icon>{{ !node.parentId ? 'stars' : 'account_tree' }}</mat-icon>
+            <span>{{ !node.parentId ? 'شروع کننده فرآیند' : 'مرحله تایید' }}</span>
+          </div>
+          
+          <div class="node-body">
+            <mat-icon class="user-icon">account_circle</mat-icon>
+            <div class="user-name">{{ node.firstname+' '+node.lastname }}</div>
+          </div>
+
+          <div class="node-footer">
+            <button *ngIf="auth.hasPermissionContains('AddWorkflowUserChains')" 
+                    class="btn-action add" 
+                    (click)="addNewStep(node.id,node.username,node.metaData,node.workflowId)" 
+                    title="افزودن مرحله بعد">
+              <mat-icon>person_add</mat-icon>
+            </button>
+            <button *ngIf="auth.hasPermissionContains('GetWorkflowUserStepReplaceLogsHistory')"  class="btn-action history" 
+          (click)="showReplaceHistory(node.id)" 
+          title="تاریخچه جایگزینی">
+    <mat-icon>history</mat-icon>
+  </button>
+            @if (!node.children || node.children.length === 0) {
+              <button *ngIf="auth.hasPermissionContains('DeleteWorkflowUserChains')" 
+                      class="btn-action del" 
+                      (click)="deleteSingleStep(node.id)" 
+                      title="حذف">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            } @else {
+              <button *ngIf="auth.hasPermissionContains('DeleteWorkflowUserChains')" 
+                      class="btn-action del" 
+                      [matMenuTriggerFor]="deleteMenu" 
+                      title="حذف از زنجیره">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+              
+              <mat-menu #deleteMenu="matMenu">
+                @if (node.parentId) {
+                  <button mat-menu-item (click)="deleteSingleStep(node.id)">
+                    <mat-icon>delete</mat-icon>
+                    <span>حذف تکی</span>
+                  </button>
+                }
+                <button mat-menu-item (click)="deleteStepWithChildren(node.id)">
+                  <mat-icon>delete_forever</mat-icon>
+                  <span>حذف با زیرمجموعه</span>
+                </button>
+              </mat-menu>
+            }
+            
+            <button  *ngIf="auth.hasPermissionContains('UpdateWorkflowStep') || auth.hasPermissionContains('UpdateUserSelfWorkflowStep') && node.isCurrentUser" 
+                    class="btn-action edit" 
+                    (click)="editStep(node.id,node.workflowId,node.parentId)" 
+                    title="ویرایش">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </div>
+        </div>
+        
+        @if (node.children && node.children.length > 0) {
+          <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: node.children }"></ng-container>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

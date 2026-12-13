@@ -1,0 +1,60 @@
+.menu-with-children {
+  &.nested-level {
+    .menu-parent-item {
+      background: rgba(255, 255, 255, 0.4);
+      
+      &:hover {
+        background: rgba(59, 130, 246, 0.08);
+      }
+    }
+  }
+
+  .menu-parent-item {
+    cursor: pointer;
+    
+    .expand-icon {
+      margin-right: auto;
+      transition: transform 0.3s ease;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .menu-children {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    &.expanded {
+      max-height: 2000px; // مقدار کافی برای سطوح عمیق
+    }
+  }
+}
+
+.menu-item.child-item {
+  height: 44px;
+  margin-bottom: 2px;
+  
+  .menu-item-content {
+    border-right: 2px solid #e2e8f0;
+    transition: border-color 0.3s ease;
+  }
+  
+  &:hover .menu-item-content {
+    border-right-color: #3b82f6;
+  }
+  
+  // سطوح مختلف فرزندان
+  &[style*="padding-right: 20px"] .menu-item-content {
+    border-right-color: #cbd5e1;
+  }
+  
+  &[style*="padding-right: 40px"] .menu-item-content {
+    border-right-color: #e2e8f0;
+  }
+  
+  &[style*="padding-right: 60px"] .menu-item-content {
+    border-right-color: #f1f5f9;
+  }
+}

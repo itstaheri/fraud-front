@@ -1,0 +1,99 @@
+<div class="refer-modal">
+  <div class="modal-header">
+    <div class="header-title">
+      <mat-icon>flag</mat-icon>
+      <span>نشان کردن پایانه {{data.terminalId}}</span>
+    </div>
+    <button class="close-x" (click)="dialogRef.close()">&times;</button>
+  </div>
+
+  <form [formGroup]="addTerminalFlagForm" (ngSubmit)="flagTerminal()">
+    <div class="modal-body">
+      <div *ngIf="flags.length > 0" class="row">
+
+        <div class="col-md-12 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">نشانگر<span class="req">*</span></label>
+            <div class="flags">
+              <mat-icon 
+                class="flag"
+                [class.selected]="selectedFlag === flag.id"
+                [ngStyle]="{'color' : flag.hexColor}" 
+                *ngFor="let flag of flags" 
+                title="{{flag.title}}"   
+                (click)="selectFlag(flag.id)">
+                flag
+              </mat-icon>
+            </div>
+            <!-- نمایش خطای انتخاب نشانگر -->
+            <div *ngIf="addTerminalFlagForm.get('flagId')?.invalid && (addTerminalFlagForm.get('flagId')?.dirty || addTerminalFlagForm.get('flagId')?.touched)" 
+                 class="text-danger shake">
+              <span>انتخاب نشانگر الزامی هست.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-3">
+          <div class="form-group">
+            <label class="custom-label">کد<span class="req">*</span></label>
+            <app-multi-select-dropdown
+              [options]="amlOpetion"
+              [formControl]="amlCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+            <!-- نمایش خطای انتخاب کد -->
+            <div *ngIf="addTerminalFlagForm.get('amlCode')?.invalid && (addTerminalFlagForm.get('amlCode')?.dirty || addTerminalFlagForm.get('amlCode')?.touched)" 
+                 class="text-danger shake">
+              <span>انتخاب کد الزامی هست.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-3">
+          <div class="form-group">
+            <label class="custom-label">توضیحات<span class="req">*</span></label>
+            <textarea 
+              formControlName="description" 
+              class="textbox" 
+              rows="4"
+              placeholder="توضیحات خود را وارد کنید..."
+              maxlength="500"
+            ></textarea>
+            
+            <!-- نمایش خطاهای توضیحات -->
+            <div *ngIf="addTerminalFlagForm.get('description')?.invalid && (addTerminalFlagForm.get('description')?.dirty || addTerminalFlagForm.get('description')?.touched)" 
+                 class="text-danger shake">
+              <span *ngIf="addTerminalFlagForm.get('description')?.errors?.['required']">توضیحات الزامی هست.</span>
+              <span *ngIf="addTerminalFlagForm.get('description')?.errors?.['minlength']">توضیحات باید حداقل {{minDescriptionLength}} کاراکتر باشد.</span>
+              <span *ngIf="addTerminalFlagForm.get('description')?.errors?.['maxlength']">توضیحات نمی‌تواند بیشتر از {{maxDescriptionLength}} کاراکتر باشد.</span>
+            </div>
+            
+            <!-- شمارنده کاراکتر -->
+            <div class="text-muted">
+              <small>{{ addTerminalFlagForm.get('description')?.value?.length || 0 }}/{{maxDescriptionLength}}</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div *ngIf="flags.length < 1" class="text-center py-4">
+        <mat-icon style="font-size: 48px; color: #ef4444; margin-bottom: 10px;">warning</mat-icon>
+        <p style="color: #ef4444; font-weight: 600;">نشانگری یافت نشد!</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="dialogRef.close()">انصراف</button>
+      <button 
+        type="submit" 
+        class="btn-submit" 
+        [disabled]="addTerminalFlagForm.invalid || flags.length === 0">
+        نشان کردن
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,88 @@
+<div class="sidebar-menu-container">
+  <div class="menu-flex-container">
+    
+    <div class="logo-area">
+      <div class="logo-visual">
+        <div class="avatar-container">
+          <img src="avatar.png" alt="User Avatar" class="user-avatar">
+          <div class="status-indicator"></div>
+        </div>
+      </div>
+      <div class="logo-text">
+        <span class="app-logo-text">{{Username}}</span>
+      </div>
+    </div>
+
+    <div class="search-bar-container" *ngIf="!isCollapsed">
+      <div class="search-wrapper">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="جستجو در منو..." 
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange(searchTerm)">
+        <button style="padding: 0px;" *ngIf="searchTerm" class="clear-search" (click)="searchTerm = ''; onSearchChange('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- منوی اصلی داینامیک -->
+    <div class="menu-top-section">
+      <ng-container *ngIf="filteredMenus && filteredMenus.length > 0; else noMenus">
+        <ng-container *ngTemplateOutlet="menuTemplate; context: { $implicit: filteredMenus, level: 0 }"></ng-container>
+      </ng-container>
+
+      <ng-template #noMenus>
+        <div class="no-menus-message">
+          <mat-icon>{{ searchTerm ? 'search_off' : 'info' }}</mat-icon>
+          <span>{{ searchTerm ? 'موردی یافت نشد' : 'منویی برای نمایش وجود ندارد' }}</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+<ng-template #menuTemplate let-menus let-level="level">
+  <ng-container *ngFor="let menu of menus">
+    
+    <a *ngIf="!hasChildren(menu)"
+       mat-list-item 
+       [routerLink]="menu.path || '/'" 
+       routerLinkActive="active-item" 
+       class="menu-item modern-item"
+       [class.child-item]="level > 0"
+       (click)="onItemClick()">
+      <div class="menu-item-content" [style.padding-right.px]="level * 16 + 16">
+        <div class="icon-wrapper">
+          <mat-icon>{{menu.icon || getDefaultIcon(level)}}</mat-icon>
+        </div>
+        <span style="font-size: 13px; " title="{{menu.name}}">{{(menu.name.length > 30 ? menu.name.substring(0,30)+'...' : menu.name)}}</span>
+        <div class="active-dot"></div>
+      </div>
+    </a>
+
+    <!-- منوهای دارای زیرمنو -->
+    <div *ngIf="hasChildren(menu)" 
+         class="menu-with-children">
+      <div class="menu-parent-item menu-item modern-item"
+           (click)="toggleChildren(menu)">
+        <div class="menu-item-content" [style.padding-right.px]="level * 16 + 16">
+          <div class="icon-wrapper">
+            <mat-icon>{{menu.icon || 'folder'}}</mat-icon>
+          </div>
+          <span style="font-size: 13px;" title="{{menu.name}}">{{(menu.name.length > 30 ? menu.name.substring(0,30)+'...' : menu.name)}}</span>
+          <mat-icon class="expand-icon">
+            {{menu.expanded ? 'expand_less' : 'expand_more'}}
+          </mat-icon>
+        </div>
+      </div>
+      
+      <!-- زیرمنوها (ریکرسیو) -->
+      <div class="menu-children" [class.expanded]="menu.expanded">
+        <ng-container *ngTemplateOutlet="menuTemplate; context: { $implicit: menu.children, level: level + 1 }"></ng-container>
+      </div>
+    </div>
+  </ng-container>
+</ng-template>

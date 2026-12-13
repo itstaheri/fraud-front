@@ -1,0 +1,103 @@
+<section class="cd">
+
+  <!-- Header -->
+  <header class="cd__header">
+    <div class="cd__title">
+      <h1>مهلت‌ها و زمان‌بندی‌های الزامی</h1>
+      <p>کشف تقلب و مبارزه با پولشویی</p>
+    </div>
+    <div class="cd__count">
+      <span>{{ totalCount() }}</span>
+      <small>ردیف</small>
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="cd__toolbar">
+    <div class="field field--search">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input
+        type="text"
+        placeholder="جستجو در موضوع، مهلت، مسئول، بند…"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)" />
+    </div>
+
+    <div class="field">
+      <label>سند</label>
+      <select [ngModel]="docFilter()" (ngModelChange)="docFilter.set($event)">
+        <option value="all">همه</option>
+        @for (d of documentTypes; track d) {
+          <option [value]="d">{{ d }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label>نوع الزام</label>
+      <select [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+        <option value="all">همه</option>
+        @for (t of deadlineTypes(); track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+
+    <button class="btn-reset" type="button" (click)="resetFilters()">
+      پاک‌سازی
+    </button>
+       <button class="toolbar-btn btn-excel" (click)="downloadSample()"
+              [title]="'خروجی Excel'" >
+        <mat-icon>assessment</mat-icon>
+        <span class="btn-text">Excel</span>
+        <span class="loading-spinner" ></span>
+      </button>
+
+  </div>
+
+  <!-- Table -->
+  <div class="cd__table-wrap">
+    <table class="cd-table">
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th class="col-type">نوع الزام</th>
+          <th class="col-subject">موضوع الزام</th>
+          <th class="col-deadline">مهلت / تناوب</th>
+          <th class="col-trigger">مبدأ / شرط اجرا</th>
+          <th class="col-owner">مسئول</th>
+          <th class="col-doc">سند</th>
+          <th class="col-clause">بند</th>
+          <th class="col-page">صفحه</th>
+          <th class="col-note">توضیح دامنه و شرایط</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of filtered(); track row.id) {
+          <tr>
+            <td class="col-id">{{ row.id }}</td>
+            <td class="col-type">
+              <span class="badge" [ngClass]="typeBadgeClass(row.type)">{{ row.type }}</span>
+            </td>
+            <td class="col-subject">{{ row.subject }}</td>
+            <td class="col-deadline"><strong>{{ row.deadline }}</strong></td>
+            <td class="col-trigger">{{ row.trigger }}</td>
+            <td class="col-owner">{{ row.owner }}</td>
+            <td class="col-doc">
+              <span class="doc doc--{{ row.document === 'تقلب' ? 'fraud' : 'aml' }}">
+                {{ row.document }}
+              </span>
+            </td>
+            <td class="col-clause"><code>{{ row.clause }}</code></td>
+            <td class="col-page">{{ row.page }}</td>
+            <td class="col-note">{{ row.note }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10" class="empty">موردی مطابق فیلترها یافت نشد.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    <mat-icon>history</mat-icon>
+
+    تاریخچه تغییرات
+
+    <span *ngIf="propertyValue">
+      - {{ propertyValue }}
+    </span>
+  </h5>
+
+  <button
+    type="button"
+    class="close-btn"
+    (click)="close()">
+
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="modal-body">
+  <div class="table-section">
+    <app-sleek-table
+      [columns]="columns"
+      [data]="historyData"
+      [loading]="loading"
+      [showExportToolbar]="true"
+      [enableHorizontalScroll]="true">
+    </app-sleek-table>
+  </div>
+</div>

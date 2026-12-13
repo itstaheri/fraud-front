@@ -1,0 +1,187 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{ title }}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+        <!-- تاریخ -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="dateControl"
+            [JustYearMonth]="true"
+            placeholder="انتخاب سال و ماه">
+          </app-persian-datetime-picker>
+        </div>
+
+        <!-- کد پایانه -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد پایانه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="terminals"
+              [formControl]="terminalIDControl"
+              placeholder="جستجو و انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+              (searchChange)="onTerminalSearchChange($event)">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- کد پذیرنده -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد پذیرنده</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="acqs"
+              [formControl]="cardAcqIDControl"
+              placeholder="جستجو و انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+              (searchChange)="onAcqsSearchChange($event)"
+              (selectionChange)="onAcqsSelect($event)">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- صنف -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">صنف</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="shaparakMCCs"
+              [formControl]="parentShaparakMCCCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- نوع پایانه -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع پایانه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="termTypes"
+              [formControl]="termTypeCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- کد ملی/شناسه ملی/کد اتباع -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد ملی/شناسه ملی/کد اتباع</label>
+          <input formControlName="nationalCode" class="textbox" type="text" />
+        </div>
+
+        <!-- در صد پایانه بزرگتر مساوی -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">در صد پایانه بزرگتر مساوی</label>
+          <input
+            formControlName="terminalPercent"
+            class="textbox"
+            type="number"
+            placeholder="بزرگتر مساوی" />
+        </div>
+
+        <!-- سرجمع تعداد تراکنش های پایانه بزرگتر مساوی -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">سرجمع تعداد تراکنش های پایانه بزرگتر مساوی</label>
+          <input
+            formControlName="totalTransactionCount"
+            class="textbox"
+            type="number"
+            placeholder="بزرگتر مساوی" />
+        </div>
+
+        <!-- سرجمع مبلغ تراکنش های پایانه بزرگتر مساوی -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">سرجمع مبلغ تراکنش های پایانه بزرگتر مساوی</label>
+          <input
+            formControlName="totalTransactionAmount"
+            class="textbox"
+            type="number"
+            placeholder="بزرگتر مساوی" />
+        </div>
+
+        <!-- استان -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">استان</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="provinces"
+              [formControl]="provincePKControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              (selectionChange)="getCities($event)">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- شهر -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شهر</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="cities"
+              [formControl]="cityPKControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              [mode]="'multiple'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <!-- دکمه جستجو -->
+        <div class="col-md-12 col-sm-12">
+          <button
+            class="btn-custom btn-custom-primary"
+            type="button"
+            (click)="search()"
+            [disabled]="loading">
+            <span
+              *ngIf="loading"
+              class="spinner-border spinner-border-sm"
+              role="status"
+              aria-hidden="true"></span>
+            جستجو
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section mt-4">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [loading]="loading"
+    [enableRowSelection]="true"
+    [hasMoreData]="hasMoreData"
+    [behaviorInspectionBaseField]="'terminalId'"
+    [featureArgumentTypeId]="featureArgumentType"
+    [flagKey]="'terminalId'"
+    [ReportTypeId]="ReportTypeId"
+    [amlCode]="amlCode"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)"
+    (rowClick)="onRowClick($event)">
+  </app-sleek-table>
+</div>

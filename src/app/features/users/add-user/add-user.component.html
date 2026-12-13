@@ -1,0 +1,157 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>افزودن کاربر جدید</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="addUser()" [formGroup]="addUserForm">
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نام کاربری</label>
+          <input formControlName="username" class="textbox" type="text" placeholder="نام کاربری را وارد کنید" />
+          <div *ngIf="addUserForm.get('username')?.invalid && (addUserForm.get('username')?.dirty || addUserForm.get('username')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('username')?.errors?.['required']">نام کاربری الزامی هست.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نام</label>
+          <input formControlName="firstName" class="textbox" type="text" placeholder="نام را وارد کنید" />
+          <div *ngIf="addUserForm.get('firstName')?.invalid && (addUserForm.get('firstName')?.dirty || addUserForm.get('firstName')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('firstName')?.errors?.['required']">نام الزامی هست.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نام خانوادگی</label>
+          <input formControlName="lastName" class="textbox" type="text" placeholder="نام خانوادگی را وارد کنید" />
+          <div *ngIf="addUserForm.get('lastName')?.invalid && (addUserForm.get('lastName')?.dirty || addUserForm.get('lastName')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('lastName')?.errors?.['required']">نام خانوادگی الزامی هست.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">ایمیل</label>
+          <input formControlName="email" class="textbox" type="email" placeholder="ایمیل را وارد کنید" />
+          <div *ngIf="addUserForm.get('email')?.invalid && (addUserForm.get('email')?.dirty || addUserForm.get('email')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('email')?.errors?.['required']">ایمیل الزامی هست.</span>
+            <span *ngIf="addUserForm.get('email')?.errors?.['email']">فرمت ایمیل صحیح نمی‌باشد.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره موبایل</label>
+          <input formControlName="mobile" class="textbox" type="text" placeholder="شماره موبایل را وارد کنید" />
+          <div *ngIf="addUserForm.get('mobile')?.invalid && (addUserForm.get('mobile')?.dirty || addUserForm.get('mobile')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('mobile')?.errors?.['required']">شماره موبایل الزامی هست.</span>
+            <span *ngIf="addUserForm.get('mobile')?.errors?.['invalidMobile']">شماره موبایل باید با 09 شروع و 11 رقم باشد.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد ملی</label>
+          <input formControlName="nationalCode" class="textbox" type="text" placeholder="کد ملی را وارد کنید" />
+          <div *ngIf="addUserForm.get('nationalCode')?.invalid && (addUserForm.get('nationalCode')?.dirty || addUserForm.get('nationalCode')?.touched)" class="text-danger">
+            <span *ngIf="addUserForm.get('nationalCode')?.errors?.['required']">کد ملی الزامی هست.</span>
+            <span *ngIf="addUserForm.get('nationalCode')?.errors?.['invalidNationalCode']">کد ملی باید 10 رقم باشد.</span>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع کاربر</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="types"
+              [formControl]="type"
+              placeholder="نوع کاربر را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addUserForm.get('userTypeId')?.invalid && (addUserForm.get('userTypeId')?.dirty || addUserForm.get('userTypeId')?.touched)" class="text-danger mt-1">
+            <span *ngIf="addUserForm.get('userTypeId')?.errors?.['required']">نوع کاربر الزامی هست.</span>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نمایندگی</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="acqAgency"
+              [formControl]="acqAgencyFKs"
+              placeholder=" نمایندگی را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addUserForm.get('acqAgencyFKs')?.invalid && (addUserForm.get('acqAgencyFKs')?.dirty || addUserForm.get('acqAgencyFKs')?.touched)" class="text-danger mt-1">
+            <span *ngIf="addUserForm.get('acqAgencyFKs')?.errors?.['minLengthArray']">حداقل یک نمایندگی باید انتخاب شود.</span>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع پایانه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="companyTypes"
+              [formControl]="userCompanyTypeIds"
+              placeholder="نوع پایانه را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addUserForm.get('userCompanyTypeIds')?.invalid && (addUserForm.get('userCompanyTypeIds')?.dirty || addUserForm.get('userCompanyTypeIds')?.touched)" class="text-danger mt-1">
+            <span *ngIf="addUserForm.get('userCompanyTypeIds')?.errors?.['minLengthArray']">حداقل یک نوع پایانه باید انتخاب شود.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">استان</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="provinces"
+              [formControl]="provinceFK"
+              placeholder="استان را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addUserForm.get('provinceFK')?.invalid && (addUserForm.get('provinceFK')?.dirty || addUserForm.get('provinceFK')?.touched)" class="text-danger mt-1">
+            <span *ngIf="addUserForm.get('provinceFK')?.errors?.['required']">انتخاب استان الزامی هست.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نقش‌های کاربر</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="roles"
+              [formControl]="userRoles"
+              placeholder="نقش‌ها را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addUserForm.get('userRoles')?.invalid && (addUserForm.get('userRoles')?.dirty || addUserForm.get('userRoles')?.touched)" class="text-danger mt-1">
+            <span *ngIf="addUserForm.get('userRoles')?.errors?.['required']">انتخاب نقش الزامی هست.</span>
+            <span *ngIf="addUserForm.get('userRoles')?.errors?.['minLengthArray']">حداقل یک نقش باید انتخاب شود.</span>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-4">
+          <button class="btn-custom btn-custom-primary" type="submit" [disabled]="!addUserForm.valid">
+            افزودن کاربر
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>

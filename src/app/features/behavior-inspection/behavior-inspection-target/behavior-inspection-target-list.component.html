@@ -1,0 +1,347 @@
+<div class="slug" [routerLink]="['/behavior-inspection/instances/'+this.workflowId+'/current-instance/all']">
+  <mat-icon>chevron_right</mat-icon>
+  <label>بازگشت</label>
+</div>
+
+<div class="terminal-container">
+
+  <div class="header-bar d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+      <h2 class="m-0">لیست {{allTargets[0].featureArgumentTypeName}} ها</h2>
+    </div>
+
+    <button *ngIf="auth.hasPermissionContains('GetTargetsWithLastDescription')" class="btn-custom btn-custom-primary" (click)="openEditTableModal()">
+      <mat-icon>grid_on</mat-icon>
+      ویرایش  گروهی
+    </button>
+  </div>
+
+  <div class="search-filter-bar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        placeholder="جستجو بر اساس شماره {{allTargets[0].featureArgumentTypeName}}..."
+        class="search-input"
+      />
+      <button *ngIf="searchTerm" class="clear-search-btn" (click)="searchTerm = ''; applyFilters()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="row">
+      <div class="col-3">
+    <div class="agency-filter-box">
+      <mat-icon class="filter-icon">business</mat-icon>
+      <select
+        class="agency-select"
+        [(ngModel)]="acqAgencyFilter"
+        (change)="applyFilters()">
+        <option value="all">همه نمایندگی‌ها</option>
+        <option *ngFor="let agency of acqAgencyOptions" [value]="agency.value">
+          {{ agency.label }}
+        </option>
+      </select>
+    </div>
+      </div>
+      <div class="col-3">
+    <div class="agency-filter-box">
+      <mat-icon class="filter-icon">person</mat-icon>
+      <select
+        class="agency-select"
+        [(ngModel)]="lastDescriptionAuthorFilter"
+        (change)="applyFilters()">
+        <option value="all">همه اقدام‌کنندگان</option>
+        <option *ngFor="let author of lastDescriptionAuthorOptions" [value]="author.value">
+          {{ author.label }}
+        </option>
+      </select>
+    </div>
+      </div>
+    </div>
+     
+   
+
+    <div class="filter-buttons">
+      <button
+        class="filter-btn"
+        [class.active]="statusFilter === 'all'"
+        (click)="statusFilter = 'all'; applyFilters()">
+        <mat-icon>format_list_bulleted</mat-icon>
+        همه
+      </button>
+      <button
+        class="filter-btn pending"
+        [class.active]="statusFilter === 'pending'"
+        (click)="statusFilter = 'pending'; applyFilters()">
+        <mat-icon>hourglass_empty</mat-icon>
+        در انتظار بررسی
+      </button>
+      <button
+        class="filter-btn pending"
+        [class.active]="statusFilter === 'action'"
+        (click)="statusFilter = 'action'; applyFilters()">
+        <mat-icon>comment</mat-icon>
+        اقدام شده
+      </button>
+      <button
+        class="filter-btn approved"
+        [class.active]="statusFilter === 'approved'"
+        (click)="statusFilter = 'approved'; applyFilters()">
+        <mat-icon>check_circle</mat-icon>
+        تایید شده
+      </button>
+      <button
+        class="filter-btn rejected"
+        [class.active]="statusFilter === 'rejected'"
+        (click)="statusFilter = 'rejected'; applyFilters()">
+        <mat-icon>close_circle</mat-icon>
+        رد شده
+      </button>
+    </div>
+
+    <div class="result-count" *ngIf="searchTerm || statusFilter !== 'all' || acqAgencyFilter !== 'all' || lastDescriptionAuthorFilter !== 'all'">
+      <span>{{ targets.length }} نتیجه یافت شد</span>
+      <button class="clear-all-btn" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        پاک کردن فیلترها
+      </button>
+    </div>
+  </div>
+
+  <div class="terminal-grid" *ngIf="!loading">
+    <div class="terminal-card" *ngFor="let term of targets">
+      <div class="card-top">
+        <span class="id-tag">{{term.featureArgumentTypeName}} {{term.targetValue}} {{term.acqAgencyName}}</span>
+        <p class="m-0">
+          <span *ngIf=" term.status == 1" class="status-pending">در انتظار بررسی</span>
+          <span *ngIf=" term.status == 2" class="status-approved">تایید شده</span>
+          <span *ngIf=" term.status == 3" class="status-action">اقدام شده</span>
+          <span *ngIf=" term.status == 4" class="status-reject">رد شده</span>
+        </p>
+      </div>
+
+      <div class="card-mid" >
+        <div  class="d-flex justify-content-center align-items-center">
+          <p  class="m-0">آخرین اقدام کننده : {{term.lastDescriptionAuthorFirstname ==null || term.lastDescriptionAuthorLastname ==null ? '_' :  `${term.lastDescriptionAuthorFirstname} ${term.lastDescriptionAuthorLastname}`}}</p>
+        </div>
+      </div>
+
+      <div class="card-bottom-desc">
+        <div class="desc-header">
+          <div class="btn-group">
+            <button title="تغییر وضعیت به در انتظار بررسی"
+                    *ngIf="term.canChangeToReview && term.status == 3 && auth.hasPermissionContains('BehaviorInspectionTargetChangeToReview') && term.userCanAction"
+                    class="icon-btn" style="color: rgba(182, 218, 20, 0.89);"
+                    (click)="reviewTarget(term)">
+              <mat-icon>error</mat-icon>
+            </button>
+
+            <button title="تاریخچه اقدامات"
+                    *ngIf="auth.hasPermissionContains('GetBehaviorInspectionTargetDescriptions')"
+                    class="icon-btn"
+                    style="color: rgba(66, 66, 231, 0.849);"
+                    (click)="openHistoryDialog(term)">
+              <mat-icon>history</mat-icon>
+            </button>
+
+            <button title="نشان کردن"
+                    *ngIf="auth.hasPermissionContains('AddTerminalFlag')"
+                    class="icon-btn"
+                    style="color: rgba(17, 81, 110, 0.808);">
+              <mat-icon (click)="onFlag(term.targetValue,term.amlCode)">flag</mat-icon>
+            </button>
+
+            <button title="اقدام"
+                    *ngIf="auth.hasPermissionContains('AddBehaviorInspectionTargetDescription') && term.status != 2 && term.status != 4  && term.userCanAction"
+                    [disabled]="term.status==2"
+                    style="color: rgba(37, 70, 6, 0.76);"
+                    class="icon-btn"
+                    (click)="openActionDialog(term)">
+              <mat-icon>add_comment</mat-icon>
+            </button>
+
+            <button *ngIf="auth.hasPermissionContains('BehaviorInspectionTargetAddAttachment') && term.status != 2 && term.status != 4  && term.userCanAction"
+                    title="افزودن پیوست"
+                    class="icon-btn"
+                    style="color: rgba(255, 152, 0, 0.89);"
+                    (click)="openAttachmentDialog(term)">
+              <mat-icon>attach_file</mat-icon>
+            </button>
+
+            <button *ngIf="auth.hasPermissionContains('GetBehaviorInspectionTargetAttachments')"
+                    title="مشاهده پیوست‌ها"
+                    class="icon-btn attachment-btn"
+                    style="color: rgba(156, 39, 176, 0.89);"
+                    (click)="openAttachmentListModal(term)">
+              <mat-icon>list</mat-icon>
+
+              <span class="attachment-badge" *ngIf="term.attachmentCount > 0">
+                {{ term.attachmentCount }}
+              </span>
+            </button>
+            <button *ngIf="auth.hasPermissionContains('AddCaseByBehaviorInspectionWorkflow') && term.status == 2"
+                    title="تشکیل پرونده"
+                    class="icon-btn"
+                    style="color: rgba(23, 23, 24, 0.747);"
+                    (click)="addCase(term)">
+              <mat-icon>folder_open</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="add-desc-box" *ngIf="activeEditId === term.targetValue">
+          <textarea
+            [(ngModel)]="tempDesc"
+            placeholder="متن توضیحات..."
+            (input)="onDescriptionInput()"
+            [class.error-border]="descriptionError"
+            maxlength="500"
+          ></textarea>
+
+          <div class="text-danger mt-1" *ngIf="descriptionError">
+            <small>{{ descriptionError }}</small>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <div class="text-muted">
+              <small>{{ tempDesc?.length || 0 }}/{{ maxDescriptionLength }}</small>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-2">
+            <button class="btn-confirm"
+                    (click)="saveDescription(term)"
+                    [disabled]="!!descriptionError || !tempDesc.trim()">
+              ثبت
+            </button>
+            <button class="btn-cancel" (click)="activeEditId = null; descriptionError = ''">لغو</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal پیوست‌ها ============ -->
+<div class="modal-overlay" *ngIf="showAttachmentDialog" (click)="closeAttachmentDialog()">
+  <div class="modal-content attachment-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>بارگذاری پیوست</h3>
+      <button class="close-btn" (click)="closeAttachmentDialog()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="upload-section">
+        <div class="upload-btn-wrapper">
+          <button type="button" class="btn-upload">
+            <mat-icon>attach_file</mat-icon>
+            انتخاب فایل
+          </button>
+          <input
+            type="file"
+            multiple
+            (change)="onFileSelected($event)"
+            accept=".jpg,.jpeg,.xlsx,.csv,.png,.pdf,.docx"
+          />
+        </div>
+
+        <div class="file-list" *ngIf="filePreviews.length > 0">
+          <div class="file-item" *ngFor="let file of filePreviews; let i = index">
+            <div class="file-info">
+              <mat-icon class="file-icon">insert_drive_file</mat-icon>
+              <span class="file-name">{{ file.name }}</span>
+            </div>
+            <mat-icon class="remove-icon" (click)="removeFile(i)">delete</mat-icon>
+          </div>
+        </div>
+
+        <div class="no-files" *ngIf="filePreviews.length === 0">
+          <mat-icon>cloud_upload</mat-icon>
+          <p>فایلی انتخاب نشده است</p>
+        </div>
+      </div>
+
+      <div class="allowed-formats">
+        <span>فرمت‌های مجاز: jpg, jpeg, xlsx, csv, png, pdf, docx</span>
+        <span>حداکثر حجم هر فایل: 1 مگابایت</span>
+        <span>حداکثر تعداد فایل: {{ maxFileCount }}</span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closeAttachmentDialog()">انصراف</button>
+      <button
+        type="button"
+        class="btn-submit"
+        (click)="uploadAttachments()"
+        [disabled]="filePreviews.length === 0 || uploadingAttachments">
+        <span *ngIf="!uploadingAttachments">بارگذاری</span>
+        <span *ngIf="uploadingAttachments" class="spinner"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal لیست پیوست‌ها ============ -->
+<div class="modal-overlay" *ngIf="showAttachmentList" (click)="closeAttachmentListModal()">
+  <div class="modal-content attachment-list-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>پیوست‌ها</h3>
+      <button class="close-btn" (click)="closeAttachmentListModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="attachment-table-wrapper" *ngIf="!loadingAttachments">
+        <table class="attachment-table" *ngIf="terminalAttachments.length > 0">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>نام فایل</th>
+              <th >تاریخ بارگذاری</th>
+              <th>بارگذاری کننده</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let attachment of terminalAttachments; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <div class="file-name-cell">
+                  <mat-icon class="file-type-icon">insert_drive_file</mat-icon>
+                  <span>{{ attachment.fileName }}</span>
+                </div>
+              </td>
+              <td  dir="ltr" style="text-align: right;">{{ attachment.persianUploadDate }}</td>
+              <td>{{ attachment.uploaderFirstname }} {{ attachment.uploaderLastname }}</td>
+              <td>
+                <button
+                  class="btn-download"
+                  title="دانلود فایل"
+                  (click)="downloadAttachment(attachment.filePath, attachment.fileName)">
+                  <mat-icon>arrow_downward</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="no-attachments" *ngIf="terminalAttachments.length === 0">
+          <mat-icon>folder_off</mat-icon>
+          <p>هیچ پیوستی برای ثبت نشده است</p>
+        </div>
+      </div>
+
+      <div class="loading-container" *ngIf="loadingAttachments">
+        <div class="spinner-large"></div>
+        <p>در حال بارگذاری...</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closeAttachmentListModal()">بستن</button>
+    </div>
+  </div>
+</div>

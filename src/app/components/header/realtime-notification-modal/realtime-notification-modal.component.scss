@@ -1,0 +1,175 @@
+$font-family: 'IRANSans';
+$primary-color: #3b82f6;
+$text-main: #1e293b;
+$text-muted: #64748b;
+$bg-unread: #eff6ff;
+
+.modal-container {
+  direction: rtl;
+  font-family: $font-family;
+  height: 70vh;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+// هدر ثابت
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 2px solid #f1f5f9;
+  flex-shrink: 0;
+  background: white;
+  
+  mat-icon {
+    color: rgba(0, 0, 0, 0.6);
+  }
+  
+  span {
+    font-size: 18px;
+    font-weight: 700;
+    color: $text-main;
+  }
+}
+
+// محتوای قابل اسکرول
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: #fafafa;
+  
+  // این مهمه - اسکرول بار رو نشون بده
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+}
+
+// کارت نوتیفیکیشن
+.notif-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+  
+  &:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border-color: $primary-color;
+  }
+  
+  &.unread {
+    background-color: #f0f7ff;
+    border-right: 4px solid $primary-color;
+  }
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  
+  .notif-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: $text-main;
+    flex: 1;
+    margin-left: 12px;
+  }
+  
+  .notif-date {
+    font-size: 11px;
+    color: $text-muted;
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+}
+
+.notif-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .notif-desc {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.6;
+    flex: 1;
+    margin: 0;
+  }
+  
+  .read-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: $primary-color;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    
+    &:hover {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+    
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+// فوتر ثابت
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 2px solid #f1f5f9;
+  flex-shrink: 0;
+  background: white;
+  display: flex;
+  justify-content: flex-end;
+  
+  button {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: $text-muted;
+    padding: 8px 24px;
+    border-radius: 8px;
+    font-family: $font-family;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    
+    &:hover {
+      background: #e2e8f0;
+      color: $text-main;
+    }
+  }
+}

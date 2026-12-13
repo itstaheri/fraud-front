@@ -1,0 +1,67 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>گزارش تغییر صنف غیرمتعارف پذیرندگان</label> 
+</div>
+
+<div class="custom-form">
+  <form (submit)="search()" [formGroup]="searchForm">
+    <div class="row">
+      <div class="col-md-3">
+        <label class="custom-label">کد/شناسه ملی/کد فراگیر</label>
+        <input formControlName="nationalID" class="textbox" type="text" />
+      </div>
+      <div class="col-md-3">
+        <label class="custom-label">تعداد تغییرات</label>
+        <input formControlName="cntChanged" class="textbox" type="number" placeholder="بیشتر از"/>
+      </div>
+<div class="col-md-12 col-sm-12 ">
+        <button class="btn-custom btn-custom-primary" type="submit">جستجو</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+
+    [data]="report"
+    [loading]="loading"
+    [ReportExport]="reportExport"
+    [enableRowSelection]="true"
+    [showFinancialReportButton]="true"
+     [amlCode]="amlCode"
+[ReportTypeId]="ReportTypeId"
+    [financialExportBaseField]="'cardAcqId'"
+    [behaviorInspectionBaseField]="'cardAcqId'"
+    [featureArgumentTypeId]="null"
+    (loadMore)="onLoadMore()">
+  </app-sleek-table>
+</div>
+
+<ng-template #detailModal>
+  <div dir="rtl">
+    <div class="modal-header custom-modal-header">
+      <div class="d-flex justify-content-between w-100 align-items-center">
+        <h1 class="modal-title fs-5 custom-modal-title">
+          <mat-icon class="me-2">analytics</mat-icon>
+      جزئیات تغییر صنف غیرمتعارف مشتریان - کدملی : {{selectedNationalId}}  شماره پذیرنده : {{selectedCardAcqId}} 
+        </h1>
+        <button type="button" class="btn-close-modal" (click)="closeModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+    
+    <div class="modal-body custom-modal-body">
+      <app-unusual-balance-inquiry-detail 
+        *ngIf="selectedNationalId" 
+        [nationalID]="selectedNationalId"
+        [amlCode]="amlCode"
+        [cardAcqId]="selectedCardAcqId"
+        >
+        
+      </app-unusual-balance-inquiry-detail>
+    </div>
+  </div>
+</ng-template>

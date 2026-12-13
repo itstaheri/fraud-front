@@ -1,0 +1,55 @@
+<div class="login-container">
+    <div class="image-column">
+        <div class="overlay"></div> 
+        <img src="/png/img-auth.png" alt="Login Background">
+        <div class="image-content">
+            <div class="welcome-text">
+                <h3 style="font-size: 30px; color: whitesmoke;" class="auth-title">سامانه کشف تقلب و مبارزه با پولشویی</h3>
+                <p class="auth-description"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-column">
+        <div class="login-box">
+            <div class="logo-section">
+                <div class="app-logo">
+                </div>
+                <h2>ورود به سامانه</h2>
+                <p class="welcome-subtitle">لطفا اطلاعات حساب کاربری خود را وارد نمایید</p>
+            </div>
+
+            <form [formGroup]="authForm" (ngSubmit)="login()">
+                <div class="form-group">
+                    <label for="username">نام کاربری</label>
+                    <div class="input-wrapper">
+                       <i class="input-icon"><mat-icon>person</mat-icon></i>
+                        <input formControlName="username" type="text" id="username" name="username" placeholder="نام کاربری" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">رمز عبور</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon"><mat-icon>lock</mat-icon></i>
+                        <input formControlName="password" type="password" id="password" name="password" placeholder="رمز عبور" required>
+                    </div>
+                </div>
+                <app-captcha
+                (captchaGenerated)="captcha($event)" 
+                [(userInput)]="userCaptchaInput">
+
+                </app-captcha>
+                
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-text">ورود به سیستم</span>
+                    <div class="btn-loading"></div>
+                </button>
+                
+                <!-- <div class="form-footer">
+                    <a href="forget-password" class="forgot-password">فراموشی رمز عبور؟</a>
+                </div> -->
+            </form>
+        </div>
+    </div>
+</div>

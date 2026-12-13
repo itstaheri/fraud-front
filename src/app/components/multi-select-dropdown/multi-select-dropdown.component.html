@@ -1,0 +1,161 @@
+<div class="multi-select-container" #dropdownContainer>
+  <label *ngIf="label" class="multi-select-label" [attr.id]="label ? 'dropdown-label' : null">
+    {{ label }}
+    <span *ngIf="required" class="required-star">*</span>
+  </label>
+
+  <div 
+    class="multi-select-trigger"
+    [class.disabled]="disabled"
+    [class.open]="isOpen"
+    [class.has-selection]="selectedValues.length > 0"
+    [class.single-mode]="mode === 'single'"
+    (click)="toggleDropdown()"
+    tabindex="0"
+    role="combobox"
+    [attr.aria-haspopup]="'listbox'"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-disabled]="disabled"
+    [attr.aria-labelledby]="label ? 'dropdown-label' : null"
+    aria-controls="dropdown-list-menu"
+  >
+    <div class="selected-text">
+      {{ displayText.length > 30 ? (displayText.substring(0, 30) + " ...") : displayText }}
+    </div>
+
+    <div class="trigger-actions">
+      <span *ngIf="selectedValues.length > 0 && mode === 'multiple' " class="selection-count">
+        {{ selectedValues.length }}
+      </span>
+
+      <button 
+        *ngIf="selectedValues.length > 0 && !disabled"
+        type="button" 
+        class="clear-btn"
+        (click)="clearSelection($event)"
+        [attr.title]="mode === 'single' ? 'پاک کردن انتخاب' : 'پاک کردن انتخاب‌ها'"
+        [attr.aria-label]="mode === 'single' ? 'پاک کردن انتخاب' : 'پاک کردن انتخاب‌ها'"
+      >
+        ✕
+      </button>
+
+      <div class="dropdown-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div 
+    class="dropdown-menu" 
+    [class.show]="isOpen"
+    role="listbox"
+    id="dropdown-list-menu"
+    [attr.aria-multiselectable]="mode === 'multiple'"
+    [attr.aria-labelledby]="label ? 'dropdown-label' : null"
+  >
+    <div *ngIf="searchable" class="search-container">
+      <input
+        #searchInput
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInputChange($event)"
+        (keydown)="onSearchKeyDown($event)"
+        placeholder="جستجو..."
+        class="search-input"
+        (click)="$event.stopPropagation()"
+        [attr.aria-label]="'جستجو در گزینه‌ها'"
+      >
+      <div *ngIf="!searchQuery" class="search-icon"><mat-icon>search</mat-icon></div>
+      
+      <button 
+        *ngIf="searchQuery"
+        type="button"
+        class="clear-search-btn"
+        (click)="clearSearch($event)"
+        title="پاک کردن جستجو"
+        aria-label="پاک کردن جستجو"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div 
+      *ngIf="showSelectAll && filteredOptions.length > 0 && mode === 'multiple' && !searchQuery"
+      class="dropdown-item select-all-item"
+      (click)="toggleSelectAll($event)"
+      role="option"
+      [attr.aria-selected]="selectAllChecked"
+    >
+      <div class="checkbox-container">
+        <div 
+          class="custom-checkbox"
+          [class.checked]="selectAllChecked"
+          [class.indeterminate]="selectAllIndeterminate"
+        >
+          <span *ngIf="selectAllChecked" class="checkmark">✓</span>
+          <span *ngIf="selectAllIndeterminate" class="checkmark">-</span>
+        </div>
+        <span class="option-label">انتخاب همه</span>
+      </div>
+    </div>
+
+    <div class="options-list">
+      <div
+        *ngFor="let option of filteredOptions; let i = index"
+        class="dropdown-item"
+        [class.disabled]="option.disabled"
+        [class.selected]="isSelected(option)"
+        [class.single-selected]="isSelected(option) && mode === 'single'"
+        (click)="toggleOption(option, $event)"
+        role="option"
+        [attr.aria-selected]="isSelected(option)"
+        [attr.aria-disabled]="option.disabled"
+        [attr.aria-posinset]="i + 1"
+        [attr.aria-setsize]="filteredOptions.length"
+        [attr.tabindex]="option.disabled ? -1 : 0"
+      >
+        <div class="checkbox-container">
+          <div 
+            *ngIf="mode === 'multiple'"
+            class="custom-checkbox"
+            [class.checked]="isSelected(option)"
+            [class.disabled]="option.disabled"
+          >
+            <span *ngIf="isSelected(option)" class="checkmark">✓</span>
+          </div>
+          
+          <div 
+            *ngIf="mode === 'single'"
+            class="custom-radio"
+            [class.checked]="isSelected(option)"
+            [class.disabled]="option.disabled"
+          >
+            <span *ngIf="isSelected(option)" class="radiomark"></span>
+          </div>
+          
+          <span title="{{option.label}}" class="option-label">{{ option.label }}</span>
+        </div>
+
+        <div 
+          *ngIf="mode === 'multiple' && maxSelections > 0 && selectedValues.length >= maxSelections && !isSelected(option) && !option.disabled"
+          class="max-selection-warning"
+        >
+          حداکثر {{ maxSelections }} مورد
+        </div>
+      </div>
+
+      <div *ngIf="filteredOptions.length === 0" class="no-results" role="status">
+        <div *ngIf="searchQuery">هیچ نتیجه‌ای برای "**{{ searchQuery }}**" یافت نشد</div>
+        <div *ngIf="!searchQuery">موردی یافت نشد</div>
+      </div>
+    </div>
+
+    <div *ngIf="maxSelections > 0 && mode === 'multiple'" class="dropdown-footer">
+      <span class="selection-info">
+        {{ selectedValues.length }}/{{ maxSelections }} انتخاب شده
+      </span>
+    </div>
+  </div>
+</div>

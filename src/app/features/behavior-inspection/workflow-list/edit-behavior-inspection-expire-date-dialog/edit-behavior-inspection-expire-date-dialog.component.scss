@@ -1,0 +1,33 @@
+.dialog-container {
+  direction: rtl;
+  padding: 8px;
+
+  h2[mat-dialog-title] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1e293b;
+    font-weight: 800;
+    margin-bottom: 20px;
+    
+    mat-icon {
+      font-size: 20px;
+    }
+  }
+}
+
+::ng-deep {
+  .mat-mdc-dialog-surface {
+    overflow: visible !important; 
+  }
+
+  .custom-form {
+    overflow: visible !important;
+  }
+}
+
+.row, .col-md-12 {
+  position: static !important; 
+}
+
+

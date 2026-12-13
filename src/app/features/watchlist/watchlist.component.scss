@@ -1,0 +1,150 @@
+
+::ng-deep {
+  .operations-cell {
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    
+    .btn-operation {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      width: 120px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s;
+      white-space: nowrap;
+      
+      .material-icons {
+        font-size: 18px;
+        vertical-align: middle;
+      }
+      
+      
+      &.btn-history {
+        background-color: #5cb85c;
+        color: white;
+        
+        &:hover {
+          background-color: #449d44;
+        }
+      }
+         &.btn-edit {
+        background-color: #3f83dbe0;
+        color: white;
+        
+        &:hover {
+          background-color: #3f82db;
+        }
+      }
+      &.btn-to-black {
+        background-color: #333;
+        color: white;
+        
+        &:hover {
+          background-color: #000;
+        }
+      }
+      
+      &.btn-to-watch {
+        background-color: #f0ad4e;
+        color: white;
+        
+        &:hover {
+          background-color: #ec971f;
+        }
+      }
+    }
+  }
+  
+  .list-type-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    
+    &.list-type-black {
+      background-color: #d9534f;
+      color: white;
+    }
+    
+    &.list-type-watch {
+      background-color: #f0ad4e;
+      color: white;
+    }
+    
+    &.list-type-white {
+      background-color: #5cb85c;
+      color: white;
+    }
+    
+    &.list-type-default {
+      background-color: #777;
+      color: white;
+    }
+  }
+  
+  .duration-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: #f5f5f5;
+    color: #333;
+    font-size: 12px;
+  }
+}
+
+
+
+.help-button {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  background-color: #17a2b8;
+  border-radius: 50%;
+  cursor: help;
+  font-size: 12px;
+  margin-right: 5px;
+  color: white;
+  font-weight: bold;
+  
+  &:hover {
+    background-color: #138496;
+  }
+}
+
+@media (max-width: 768px) {
+  ::ng-deep {
+    .operations-cell {
+      .btn-operation {
+        padding: 4px 8px;
+        font-size: 10px;
+        
+        span:not(.material-icons) {
+          display: none;
+        }
+        
+        .material-icons {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+  
+  .action-buttons {
+    .btn-custom {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+  }
+}
+.toolbar{
+    margin: 10px;
+}

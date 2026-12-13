@@ -1,0 +1,44 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label> 
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">هفته</label>
+          <input formControlName="week" class="textbox" type="number" placeholder="مثال : مقدار 4 برابر با 4 هفته قبل" />
+        </div>
+
+        <div class="col-md-12 col-sm-12">
+          <button class="btn-custom btn-custom-primary" type="button" (click)="search()" [disabled]="searchForm.invalid">
+            جستجو
+          </button>
+        </div>
+        
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [enableRowSelection]="true"
+    [showFinancialReportButton]="true"
+    [featureArgumentTypeId]="null"
+        [financialExportBaseField]="'cardAcqId'"
+        [behaviorInspectionBaseField]="'cardAcqId'"
+[ReportTypeId]="ReportTypeId"
+    [amlCode]="amlCode"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)"
+    (rowClick)="onRowClick($event)">
+  </app-sleek-table>
+</div>

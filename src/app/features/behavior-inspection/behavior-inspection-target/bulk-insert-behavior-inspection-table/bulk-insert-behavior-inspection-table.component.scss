@@ -1,0 +1,813 @@
+// ==========================================
+// متغیرهای طراحی
+// ==========================================
+$primary-color: #4361ee;
+$primary-light: #eef0ff;
+$success-color: #2ecc71;
+$warning-color: #f39c12;
+$danger-color: #e74c3c;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$text-muted: #94a3b8;
+$border-color: #e2e8f0;
+$bg-light: #f8fafc;
+$bg-white: #ffffff;
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ==========================================
+// استایل‌های اصلی دیالوگ
+// ==========================================
+.dialog-container {
+  direction: rtl;
+  font-family: 'IRANSans', Tahoma, sans-serif;
+
+  h2[mat-dialog-title] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: $text-primary;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 0;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid $border-color;
+
+    mat-icon {
+      color: $primary-color;
+      font-size: 26px;
+      width: 26px;
+      height: 26px;
+    }
+  }
+}
+
+// تنظیم محتوای دیالوگ
+::ng-deep .mat-mdc-dialog-content {
+  max-height: 70vh !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+
+mat-dialog-content {
+  padding: 20px 24px !important;
+  font-family: 'IRANSans', Tahoma, sans-serif;
+  max-height: 70vh;
+  overflow: hidden;
+}
+
+// ==========================================
+// نوار جستجو و فیلتر
+// ==========================================
+.search-filter-bar {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+
+  .search-box {
+    position: relative;
+    margin-bottom: 16px;
+    
+    .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+      transition: color 0.3s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 14px 48px 14px 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 14px;
+      color: #1e293b;
+      background: #fff;
+      transition: all 0.3s ease;
+      outline: none;
+      direction: rtl;
+      
+      &::placeholder {
+        color: #94a3b8;
+        font-size: 13px;
+      }
+      
+      &:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      
+      &:focus ~ .search-icon {
+        color: #3b82f6;
+      }
+      
+      &:hover {
+        border-color: #cbd5e1;
+      }
+    }
+    
+    .clear-search-btn {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2;
+      
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: #64748b;
+      }
+      
+      &:hover {
+        background: #cbd5e1;
+        transform: translateY(-50%) scale(1.1);
+      }
+    }
+  }
+  
+  .filter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .filter-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+      
+      &:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+      
+      &.active {
+        background: #1a4079;
+        color: #fff;
+        border-color: #1a4079;
+        box-shadow: 0 4px 12px rgba(26, 64, 121, 0.3);
+        
+        mat-icon {
+          color: #fff;
+        }
+      }
+      
+      &.pending.active {
+        background: #d97706;
+        border-color: #d97706;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+      }
+       &.action.active {
+        background: #061bd9;
+        border-color: #0a06d9;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+      }
+      &.approved.active {
+        background: #059669;
+        border-color: #059669;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      }
+       &.rejected.active {
+        background: #960505;
+        border-color: #960505;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      }
+    }
+  }
+  
+  .result-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    
+    .count-badge {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    
+    .clear-all-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+      
+      &:hover {
+        background: #fecaca;
+        border-color: #fca5a5;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.1);
+      }
+    }
+  }
+}
+
+// ==========================================
+// جدول داده‌ها
+// ==========================================
+.table-wrapper {
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  background: $bg-white;
+  max-height: 55vh;
+  overflow: auto;
+  display: block;
+  width: 100%;
+  position: relative;
+
+  // اسکرول‌بار سفارشی برای هر دو جهت
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+    
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+  
+  // گوشه اسکرول‌بار
+  &::-webkit-scrollbar-corner {
+    background: #f1f5f9;
+  }
+  
+  // اسکرول‌بار برای فایرفاکس
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.modern-table {
+  width: 100%;
+  min-width: 1600px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+
+  // هدر جدول
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #f1f5f9;
+    color: $text-secondary;
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid $border-color;
+    white-space: nowrap;
+    
+    // اولین ستون ثابت در اسکرول افقی
+    &:first-child {
+      position: sticky;
+      right: 0;
+      z-index: 11;
+      background: #f1f5f9;
+      border-radius: 0 $radius-lg 0 0;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    &:last-child {
+      border-radius: $radius-lg 0 0 0;
+    }
+  }
+
+  // ردیف‌های جدول
+  tr {
+    transition: background-color $transition;
+
+    &:hover {
+      background-color: rgba($primary-color, 0.02);
+      
+      td:first-child {
+        background-color: rgba($primary-color, 0.02);
+      }
+    }
+
+    &.selected-row {
+      background-color: rgba($primary-color, 0.05);
+      box-shadow: inset -3px 0 0 $primary-color;
+      
+      td:first-child {
+        background-color: rgba($primary-color, 0.05);
+      }
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  // سلول‌های جدول
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: $text-primary;
+    font-size: 13px;
+    vertical-align: middle;
+    position: relative;
+    background: $bg-white;
+    
+    // اولین ستون ثابت در اسکرول افقی
+    &:first-child {
+      position: sticky;
+      right: 0;
+      z-index: 5;
+      background: $bg-white;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  // متن فقط خواندنی
+  .readonly-cell {
+    font-weight: 500;
+    color: $text-primary;
+    background: $bg-light;
+    border-radius: 6px;
+    padding: 5px 10px;
+    display: inline-block;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  // متن کم‌رنگ
+  .text-muted {
+    color: $text-muted;
+    font-style: italic;
+    font-size: 12px;
+  }
+}
+
+// ==========================================
+// ورودی‌های داخل جدول
+// ==========================================
+.table-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid $border-color;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  color: $text-primary;
+  background: $bg-white;
+  transition: all $transition;
+  font-family: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.08);
+    background: white;
+  }
+
+  &.drag-target {
+    background-color: rgba($primary-color, 0.05);
+    border-color: $primary-color;
+    border-style: dashed;
+  }
+
+  &:disabled {
+    background-color: $bg-light;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// ==========================================
+// دستگیره کشیدن (Fill Handle)
+// ==========================================
+.fill-handle {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  background-color: $primary-color;
+  cursor: crosshair;
+  border-radius: 3px;
+  z-index: 20;
+  transition: all $transition;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+  &:hover {
+    background-color: darken($primary-color, 8%);
+    transform: scale(1.2);
+    box-shadow: 0 2px 6px rgba($primary-color, 0.4);
+  }
+
+  &:active {
+    background-color: darken($primary-color, 15%);
+    transform: scale(0.9);
+  }
+}
+
+// ==========================================
+// چک‌باکس سفارشی
+// ==========================================
+.custom-checkbox {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  width: 22px;
+  height: 22px;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+
+    &:checked ~ .checkmark {
+      background-color: $success-color;
+      border-color: $success-color;
+      box-shadow: 0 2px 8px rgba($success-color, 0.25);
+
+      &:after {
+        display: block;
+      }
+    }
+
+    &:disabled ~ .checkmark {
+      background-color: #e2e8f0;
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+    }
+  }
+
+  .checkmark {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 22px;
+    width: 22px;
+    background-color: $bg-white;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    transition: all $transition;
+
+    &:after {
+      content: "";
+      position: absolute;
+      display: none;
+      right: 6px;
+      top: 2px;
+      width: 6px;
+      height: 11px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+
+  &:hover .checkmark {
+    border-color: $success-color;
+  }
+}
+
+// ==========================================
+// وضعیت خالی
+// ==========================================
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: $text-muted;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+
+  p {
+    font-size: 14px;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+// ==========================================
+// دکمه‌های پایین دیالوگ
+// ==========================================
+mat-dialog-actions {
+  padding: 16px 24px 20px;
+  border-top: 1px solid $border-color;
+  gap: 8px;
+  background: $bg-light;
+  border-radius: 0 0 $radius-lg $radius-lg;
+}
+
+.btn-save,
+.btn-cancel,
+.btn-excel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: $radius-sm;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: all $transition;
+  font-family: inherit;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.btn-save {
+  background: $primary-color;
+  color: white;
+  box-shadow: 0 2px 8px rgba($primary-color, 0.25);
+  min-width: 140px;
+
+  &:hover:not(:disabled) {
+    background: darken($primary-color, 5%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba($primary-color, 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+.btn-excel {
+  background: $bg-white;
+  color: #0d7d4a;
+  border: 1.5px solid #bbf7d0;
+
+  &:hover {
+    background: #f0fdf4;
+    border-color: $success-color;
+    color: darken(#0d7d4a, 5%);
+  }
+}
+
+.btn-cancel {
+  background: $bg-white;
+  color: $text-secondary;
+  border: 1.5px solid $border-color;
+
+  &:hover {
+    background: #f1f5f9;
+    color: $text-primary;
+  }
+}
+
+// ==========================================
+// نوار ابزار عملیات گروهی
+// ==========================================
+.bulk-actions-toolbar {
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: $bg-white;
+  border-radius: $radius-md;
+  border: 1px solid $border-color;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: $shadow-sm;
+
+  .selected-count {
+    font-weight: 600;
+    color: $primary-color;
+    background: $primary-light;
+    padding: 5px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+  }
+
+  .btn-fill-down,
+  .btn-clear-selection {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all $transition;
+    font-family: inherit;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .btn-fill-down {
+    background: $primary-color;
+    color: white;
+
+    &:hover {
+      background: darken($primary-color, 5%);
+      box-shadow: 0 2px 8px rgba($primary-color, 0.3);
+    }
+  }
+
+  .btn-clear-selection {
+    background: $bg-light;
+    color: $text-secondary;
+
+    &:hover {
+      background: #e2e8f0;
+      color: $text-primary;
+    }
+  }
+}
+
+// ==========================================
+// نشانگر اسپینر
+// ==========================================
+.text-center.p-5 {
+  padding: 40px 20px !important;
+
+  .spinner-border {
+    width: 40px;
+    height: 40px;
+    color: $primary-color !important;
+  }
+
+  .text-muted {
+    color: $text-muted !important;
+    margin-top: 12px !important;
+    font-size: 14px;
+  }
+}
+
+// ==========================================
+// واکنش‌گرایی
+// ==========================================
+@media (max-width: 768px) {
+  .search-filter-bar {
+    padding: 16px;
+    
+    .filter-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .filter-buttons {
+      flex-direction: column;
+
+      .filter-btn {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+
+    .result-count {
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+      
+      .clear-all-btn {
+        justify-content: center;
+      }
+    }
+  }
+  
+  .table-wrapper {
+    max-height: 45vh;
+  }
+  
+  .modern-table {
+    min-width: 1200px;
+  }
+
+  mat-dialog-actions {
+    flex-direction: column;
+    gap: 8px;
+
+    .btn-save,
+    .btn-cancel,
+    .btn-excel {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dialog-container {
+    h2[mat-dialog-title] {
+      font-size: 1.1rem;
+      padding: 16px;
+    }
+  }
+  
+  .search-filter-bar {
+    padding: 12px;
+    
+    .search-input {
+      padding: 12px 40px 12px 40px;
+      font-size: 13px;
+    }
+  }
+  
+  .modern-table {
+    min-width: 1000px;
+    
+    th, td {
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+  }
+}

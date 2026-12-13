@@ -1,0 +1,113 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">از تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="startDateControl"
+            [JustYearMonth]="false"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ شروع">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تا تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="endDateControl"
+                        [disableTime]="true"
+
+            [JustYearMonth]="false"
+            placeholder="انتخاب تاریخ پایان">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پذیرنده</label>
+          <app-multi-select-dropdown
+            [options]="acqs"
+            [formControl]="cardAcqIdControl"
+            [searchable]="true"
+            [mode]="'single'"
+            (searchChange)="onAcqsSearchChange($event)"
+            (selectionChange)="onAcqsSelect($event)">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد/شناسه ملی/کد فراگیر</label>
+          <input formControlName="nationalCode" class="textbox" type="text" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">صنف</label>
+          <app-multi-select-dropdown
+            [options]="shaparakMCCs"
+            [formControl]="shaparakMCCCodeControl"
+            [searchable]="true"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">استان</label>
+          <app-multi-select-dropdown
+            [options]="provinces"
+            [formControl]="provincePKControl"
+            [searchable]="true"
+            [showSelectAll]="true"
+            (selectionChange)="getCities($event)">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شهر</label>
+          <app-multi-select-dropdown
+            [options]="cities"
+            [formControl]="cityPKControl"
+            [searchable]="true"
+            [showSelectAll]="true">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-3">
+          <button
+            class="btn-custom btn-custom-primary"
+            type="button"
+            (click)="search()"
+            [disabled]="searchForm.invalid || loading">
+            {{ loading ? 'در حال جستجو...' : 'جستجو' }}
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [enableRowSelection]="true"
+    [amlCode]="amlCode"
+    [showFinancialReportButton]="true"
+    [flagKey]="'cardAcqId'"
+    [ReportTypeId]="ReportTypeId"
+    [featureArgumentTypeId]="featureArgumentType"
+    [financialExportBaseField]="'cardAcqId'"
+    [behaviorInspectionBaseField]="'cardAcqId'"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>
+

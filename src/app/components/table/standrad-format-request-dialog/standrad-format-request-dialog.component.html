@@ -1,0 +1,125 @@
+<div class="refer-modal">
+  <div class="modal-header">
+    <mat-icon>description</mat-icon>
+    <span>درخواست گزارش استاندارد کشف تقلب</span>
+    <button class="close-x" (click)="dialogRef.close()">&times;</button>
+  </div>
+
+  <form [formGroup]="standardFormatForm" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="row">
+
+        <!-- Template -->
+        <div class="col-md-12 col-sm-12">
+          <label class="custom-label">قالب<span class="req">*</span></label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="templateOptions"
+              [formControl]="templateIdControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              (selectionChange)="selectTemplate($event)"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="templateIdControl.invalid && (templateIdControl.dirty || templateIdControl.touched)" class="text-danger">
+            <span *ngIf="templateIdControl.errors?.['required']">انتخاب قالب الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- Label -->
+        <div class="col-md-12 col-sm-12">
+          <label class="custom-label">برچسب<span class="req">*</span></label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="labelOptions"
+              [formControl]="labelIdControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="labelIdControl.invalid && (labelIdControl.dirty || labelIdControl.touched)" class="text-danger">
+            <span *ngIf="labelIdControl.errors?.['required']">انتخاب برچسب الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div class="col-md-12 col-sm-12">
+          <label class="custom-label">نوع<span class="req">*</span></label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="typeOptions"
+              [formControl]="typeIdControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="typeIdControl.invalid && (typeIdControl.dirty || typeIdControl.touched)" class="text-danger">
+            <span *ngIf="typeIdControl.errors?.['required']">انتخاب نوع الزامی هست.</span>
+          </div>
+        </div>
+
+        <div class="transactionFilters" *ngIf="showTransactionFilters == true" >
+
+
+
+            <div class="col-md-12 col-sm-12">
+        <label class="custom-label">از مبلغ</label>
+          <input formControlName="fromAmount" class="textbox" type="number" placeholder="مبلغ را به ریال وارد کنید" />
+                 <div *ngIf="fromAmountControl.invalid && (fromAmountControl.dirty || fromAmountControl.touched)" class="text-danger">
+            <span *ngIf="fromAmountControl.errors?.['required']">انتخاب از مبلغ الزامی هست.</span>
+          </div>
+
+        </div>
+
+
+          
+          <div class="col-md-12 col-sm-12">
+        <label class="custom-label">تا مبلغ</label>
+          <input formControlName="toAmount" class="textbox" type="number" placeholder="مبلغ را به ریال وارد کنید" />
+              <div *ngIf="toAmountControl.invalid && (toAmountControl.dirty || toAmountControl.touched)" class="text-danger">
+            <span *ngIf="toAmountControl.errors?.['required']">انتخاب تا مبلغ الزامی هست.</span>
+          </div>
+        </div>
+  <div class="col-md-12 col-sm-12" >
+          <label class="custom-label">از تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="fromDateControl"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ">
+          </app-persian-datetime-picker>
+            <div *ngIf="fromDateControl.invalid && (fromDateControl.dirty || fromDateControl.touched)" class="text-danger">
+            <span *ngIf="fromDateControl.errors?.['required']">انتخاب از تاریخ الزامی هست.</span>
+          </div>
+        </div>
+         <div class="col-md-12 col-sm-12" >
+          <label class="custom-label">تا تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="toDateControl"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ">
+          </app-persian-datetime-picker>
+            <div *ngIf="toDateControl.invalid && (toDateControl.dirty || toDateControl.touched)" class="text-danger">
+            <span *ngIf="toDateControl.errors?.['required']">انتخاب تا تاریخ الزامی هست.</span>
+          </div>
+        </div>
+        </div>
+       
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="dialogRef.close()">انصراف</button>
+      <button type="submit" class="btn-submit" [disabled]="standardFormatForm.invalid || loading">
+        <span *ngIf="!loading">ارسال</span>
+        <div *ngIf="loading" class="spinner"></div>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,69 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+
+
+<div class="custom-form">
+  <form [formGroup]="searchForm" (submit)="search()">
+    <div class="row">
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تاریخ ایجاد (از)</label>
+        <app-persian-datetime-picker 
+        
+          formControlName="fromDate" 
+          [disableTime]="true">
+        </app-persian-datetime-picker>
+      </div>
+
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تاریخ ایجاد (تا)</label>
+        <app-persian-datetime-picker 
+          formControlName="toDate" 
+          [disableTime]="true">
+        </app-persian-datetime-picker>
+      </div>
+
+         <div class="col-md-3 col-sm-12">
+          <label class="custom-label">وضعیت</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="isCompletedOption"
+              [formControl]="isCompletedControl"
+              placeholder="انتخاب کنید"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شماره رهگیری</label>
+        <input formControlName="track" class="textbox" type="number" placeholder="جستجو بر اساس شماره رهگیری..." />
+      </div>
+
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">عنوان</label>
+        <input formControlName="title" class="textbox" type="text" placeholder="جستجو بر اساس عنوان ..." />
+      </div>
+
+
+
+<div class="col-md-12 col-sm-12 ">
+        <button class="btn-custom btn-custom-primary" type="submit" [disabled]="loading">
+         جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="table-section mt-4">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="workflows"
+    [loading]="loading"
+    (loadMore)="onLoadMore()">
+  </app-sleek-table>
+</div>

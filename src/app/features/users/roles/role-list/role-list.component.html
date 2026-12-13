@@ -1,0 +1,29 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>لیست نقش‌ها</label>
+</div>
+
+<div class="page-container">
+    
+    <div class="header-actions mb-4 text-left" *ngIf="auth.hasPermissionContains('AddRole')">
+        <button class="btn-custom btn-custom-primary" [routerLink]="['/role/add']">
+            <mat-icon>add</mat-icon>
+            افزودن نقش جدید
+        </button>
+    </div>
+
+    <div class="table-section">
+        <app-sleek-table
+            [columns]="columns"
+            [data]="roles"
+            [loading]="loading"
+            [itemsPerPage]="itemsPerPage"
+            [totalItems]="totalItems"
+            (sortChange)="onSortChange($event)"
+            (pageChange)="onPageChange($event)"
+            (rowClick)="onRowClick($event)"
+        >
+        
+        </app-sleek-table>
+    </div> 
+</div>

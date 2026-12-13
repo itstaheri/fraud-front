@@ -1,0 +1,354 @@
+$primary-color: #6c63ff;
+$secondary-color: #f5f5f7;
+$text-color: #333;
+$border-color: #ddd;
+$success-color: #4caf50;
+$error-color: #f44336;
+$shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+$transition: all 0.3s ease;
+
+.form-element {
+  font-family: 'IRANSans','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  transition: $transition;
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+  }
+}
+
+.custom-label{
+    font-size: 13px !important;
+    color: #000000ab !important;
+    margin-top: 10px
+}
+.textbox {
+  @extend .form-element;
+  width: 100%;
+  direction: rtl;
+  height: 45px;
+  padding: 12px 16px;
+  border: 2px solid $border-color;
+  border-radius: 8px;
+  font-size: 13px;
+  background-color: white;
+  
+  &:focus {
+    border-color: $primary-color;
+  }
+  
+  &.error {
+    border-color: $error-color;
+  }
+  
+  &.success {
+    border-color: $success-color;
+  }
+}
+
+// استایل برای Radio Button
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+  .radio-item {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    
+    input[type="radio"] {
+      display: none;
+      
+      + .radio-custom {
+        width: 20px;
+        height: 20px;
+        border: 2px solid $border-color;
+        border-radius: 50%;
+        margin-right: 10px;
+        position: relative;
+        transition: $transition;
+        
+        &::after {
+          content: '';
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: $primary-color;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) scale(0);
+          transition: $transition;
+        }
+      }
+      
+      &:checked + .radio-custom {
+        border-color: $primary-color;
+        
+        &::after {
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+    }
+    
+    .radio-label {
+      font-size: 16px;
+      color: $text-color;
+    }
+  }
+}
+
+// استایل برای Checkbox
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    
+    input[type="checkbox"] {
+      display: none;
+      
+      + .checkbox-custom {
+        width: 20px;
+        height: 20px;
+        border: 2px solid $border-color;
+        border-radius: 4px;
+        margin-right: 10px;
+        position: relative;
+        transition: $transition;
+        
+        &::after {
+          content: '✓';
+          color: white;
+          font-size: 14px;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) scale(0);
+          transition: $transition;
+        }
+      }
+      
+      &:checked + .checkbox-custom {
+        background-color: $primary-color;
+        border-color: $primary-color;
+        
+        &::after {
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+    }
+    
+    .checkbox-label {
+      font-size: 16px;
+      color: $text-color;
+    }
+  }
+}
+
+// استایل برای Textarea
+.textarea {
+  @extend .form-element;
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid $border-color;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: white;
+  resize: vertical;
+  min-height: 120px;
+  
+  &:focus {
+    border-color: $primary-color;
+  }
+}
+
+// استایل برای Combobox (Select)
+.combobox {
+  @extend .form-element;
+  width: 100%;
+  padding: 12px 16px;
+  height: 45px;
+  border: 2px solid $border-color;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: white;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  
+  &:focus {
+    border-color: $primary-color;
+  }
+}
+
+.selectlist {
+  width: 100%;
+  height: 52px;
+  padding: 12px 48px 12px 16px;
+  border: 2px solid  #ddd;
+  border-radius: 12px;
+  font-size: 15px;
+  background-color: white;
+  color: #333;
+  cursor: pointer;
+  appearance: none;
+  transition: all 0.3s ease;
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+
+  &:focus {
+    outline: none;
+    border-color: #6c63ff;
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+  }
+
+  &:hover {
+    border-color: darken( #ddd, 10%);
+  }
+
+  // حالت disabled
+  &:disabled {
+    background-color: #f5f5f7;
+    color: #9ca3af;
+    cursor: not-allowed;
+    border-color: #e5e7eb;
+  }
+
+ 
+ 
+}
+
+
+// استایل برای File Upload
+.fileupload {
+  position: relative;
+  
+  input[type="file"] {
+    display: none;
+  }
+  
+  .fileupload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    border: 2px dashed $border-color;
+    border-radius: 8px;
+    background-color: $secondary-color;
+    cursor: pointer;
+    transition: $transition;
+    text-align: center;
+    
+    &:hover {
+      border-color: $primary-color;
+      background-color: rgba(108, 99, 255, 0.05);
+    }
+    
+    .fileupload-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: $primary-color;
+    }
+    
+    .fileupload-text {
+      font-size: 16px;
+      color: $text-color;
+      
+      span {
+        color: $primary-color;
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .fileupload-preview {
+    margin-top: 16px;
+    display: none;
+    
+    &.has-file {
+      display: block;
+    }
+    
+    .fileupload-preview-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background-color: $secondary-color;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      
+      .fileupload-preview-name {
+        flex-grow: 1;
+        font-size: 14px;
+      }
+      
+      .fileupload-preview-remove {
+        background: none;
+        border: none;
+        color: $error-color;
+        cursor: pointer;
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+// استایل برای فرم
+.form-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 24px;
+  
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: $text-color;
+  }
+}
+
+.btn-custom {
+  @extend .form-element;
+  padding: 12px 24px;
+  margin-top : 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: $transition;
+  
+  &.btn-custom-primary {
+    background-color: $primary-color;
+    color: white;
+    
+    &:hover {
+      background-color: darken($primary-color, 10%);
+      box-shadow: $shadow;
+    }
+  }
+  
+  &.btn-custom-secondary {
+    background-color: $secondary-color;
+    color: $text-color;
+    
+    &:hover {
+      background-color: darken($secondary-color, 10%);
+    }
+  }
+}

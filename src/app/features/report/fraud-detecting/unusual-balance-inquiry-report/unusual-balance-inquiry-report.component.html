@@ -1,0 +1,91 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تاریخ</label>
+          <app-persian-datetime-picker [formControl]="dateControl"   [JustYearMonth]="true"
+            placeholder="انتخاب سال و ماه"></app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پذیرنده</label>
+          <app-multi-select-dropdown [options]="acqs" [formControl]="cardAcqIDControl" [searchable]="true" [mode]="'single'"
+            (searchChange)="onAcqsSearchChange($event)" (selectionChange)="onAcqsSelect($event)"></app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پایانه</label>
+          <app-multi-select-dropdown [options]="terminals" [formControl]="terminalIDControl" [searchable]="true" [mode]="'single'"
+            (searchChange)="onTerminalSearchChange($event)"></app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد/شناسه ملی/کد فراگیر</label>
+          <input formControlName="nationalCode" class="textbox" type="text" />
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">درصد مانده‌گیری </label>
+          <input formControlName="percentage" class="textbox" type="number" placeholder="بزرگتر مساوی" />
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">تعداد مانده‌گیری</label>
+          <input formControlName="balaceInquiryCnt" class="textbox" type="number" placeholder="بزرگتر مساوی" />
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">تعداد کل تراکنش</label>
+          <input formControlName="totalCnt" class="textbox" type="number"  placeholder="بزرگتر مساوی"/>
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">نوع پایانه</label>
+          <app-multi-select-dropdown [options]="termTypes" [formControl]="termTypeCodeControl" [mode]="'single'"></app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">صنف</label>
+          <app-multi-select-dropdown [options]="shaparakMCCs" [formControl]="parentShaparakMCCCodeControl" [mode]="'single'" [searchable]="true"></app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">استان</label>
+          <app-multi-select-dropdown [options]="provinces" [formControl]="provincePKControl" [mode]="'multiple'" (selectionChange)="getCities($event)"></app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12 mt-2">
+          <label class="custom-label">شهر</label>
+          <app-multi-select-dropdown [options]="cities" [formControl]="cityPKControl" [mode]="'multiple'"></app-multi-select-dropdown>
+        </div>
+
+<div class="col-md-12 col-sm-12 ">
+          <button class="btn-custom btn-custom-primary" type="button" (click)="search()" [disabled]="loading">
+            جستجو
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table [columns]="columns" [data]="report" [enableHorizontalScroll]="true" [ReportExport]="reportExport"  [enableRowSelection]="true"
+ [showFinancialReportButton]="true"
+      [flagKey]="'terminalID'"
+[ReportTypeId]="ReportTypeId"
+ [financialExportBaseField]="'terminalID'"
+ [behaviorInspectionBaseField]="'terminalID'"
+    [featureArgumentTypeId]="featureArgumentType"
+ [amlCode]="amlCode"
+    (loadMore)="onLoadMore()" (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>
+
+

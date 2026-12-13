@@ -1,0 +1,285 @@
+<!-- workflow-correlation-diagram.component.html -->
+<div class="diagram-page">
+  <div class="slug">
+    <mat-icon>account_tree</mat-icon>
+    <label>نمودار کلی فرآیندهای <span>تکمیل نشده</span> بازرسی رفتار مشکوک</label>
+  </div>
+
+  <div class="main-layout">
+    <div class="diagram-container">
+      <div class="diagram-canvas" 
+           #diagramCanvas
+           (mousedown)="startPan($event)"
+           (mousemove)="onPan($event)"
+           (mouseup)="endPan()"
+           (mouseleave)="endPan()"
+           (wheel)="onWheel($event)"
+           [class.panning]="isPanning">
+        
+        <!-- Zoom Controls -->
+        <div class="zoom-controls">
+          <button class="zoom-btn" (click)="zoomIn()" title="بزرگنمایی">
+            <mat-icon>add</mat-icon>
+          </button>
+          <button class="zoom-btn" (click)="zoomOut()" title="کوچک‌نمایی">
+            <mat-icon>remove</mat-icon>
+          </button>
+          <button class="zoom-btn" (click)="resetView()" title="بازنشانی">
+            <mat-icon>center_focus_strong</mat-icon>
+          </button>
+        </div>
+
+        <div class="canvas-wrapper" 
+             [style.transform]="'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + scale + ')'">
+          
+          <!-- Loading State -->
+          <div class="loading-overlay" *ngIf="loading">
+            <mat-icon class="spinning">sync</mat-icon>
+            <p>در حال بارگذاری...</p>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" *ngIf="!loading && workflows.length === 0">
+            <mat-icon>account_tree</mat-icon>
+            <h3>فرآیند فعالی یافت نشد</h3>
+          </div>
+
+          <!-- Workflow Nodes - فقط اینها نمایش داده می‌شوند -->
+          <ng-container *ngFor="let workflow of workflows">
+            <div class="workflow-node" 
+                 [ngStyle]="{
+                   'left.px': workflow.x - workflow.size / 2,
+                   'top.px': workflow.y - workflow.size / 2,
+                   'width.px': workflow.size,
+                   'height.px': workflow.size
+                 }"
+                 [class.selected]="selectedWorkflow === workflow"
+                 (click)="onWorkflowClick(workflow, $event)"
+                 @fadeInUp>
+           
+              <div class="node-info">
+                   
+              <div class="node-icon" [ngStyle]="{'background-color': getStatusColor(workflow.correlations[0]?.correlationStatus)}">
+                <mat-icon>book_2</mat-icon>
+              </div>
+              
+                <div title="{{workflow.workflowDescription}}" class="node-title">{{ workflow.workflowDescription.length > 12 ?  (workflow.workflowDescription.substring(0,12)+' ...') : workflow.workflowDescription}}</div>
+                <div class="node-subtitle">{{ workflow.amlCode }}</div>
+              </div>
+              
+              <div class="count-badge" *ngIf="workflow.correlations.length > 0">
+                {{ workflow.correlations.length }}
+              </div>
+              
+              <!-- Tooltip -->
+              <div class="node-tooltip" 
+                   (mouseenter)="showTooltip($event, getWorkflowTooltip(workflow))" 
+                   (mouseleave)="hideTooltip()">
+                <mat-icon>info</mat-icon>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Sidebar -->
+    <div class="detail-sidebar" [@sidebarAnimation]="sidebarOpen ? 'open' : 'closed'">
+      <ng-container *ngIf="sidebarData">
+        <div class="sidebar-header">
+          <div class="header-title">
+            <mat-icon>
+              {{ sidebarData.type === 'workflow' ? 'description' : sidebarData.type === 'correlation' ? 'link' : 'dvr' }}
+            </mat-icon>
+            <h3 >
+              {{ sidebarData.type === 'workflow' ? 'جزئیات فرآیند' : sidebarData.type === 'correlation' ? 'جزئیات زیر فرآیند' : 'جزئیات موجودیت' }}
+            </h3>
+          </div>
+          <button class="close-btn" (click)="closeSidebar()">
+            <mat-icon>close</mat-icon>
+          </button>
+
+          
+        </div>
+
+        <div class="sidebar-content">
+          <!-- Workflow Details -->
+          <ng-container *ngIf="sidebarData.type === 'workflow' && sidebarData.workflow">
+            <div class="detail-section">
+              <h4>اطلاعات اصلی</h4>
+              <div class="detail-card">
+              
+                <div class="detail-row">
+                  <span>توضیحات : </span>
+                  <strong title="{{sidebarData.workflow.workflowDescription}}">{{ sidebarData.workflow.workflowDescription.length > 30 ?  (sidebarData.workflow.workflowDescription.substring(0,30)+' ...') : sidebarData.workflow.workflowDescription}}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>کد AML : </span>
+                  <span class="badge badge-blue">{{ sidebarData.workflow.amlCode }}</span>
+                </div>
+                <div class="detail-row">
+                  <span>عنوان گزارش : </span>
+                  <strong>{{ sidebarData.workflow.amlTitle }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4>زمان‌بندی</h4>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <span>تاریخ ایجاد</span>
+                  <strong>{{ sidebarData.workflow.workflowCreateDate }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>تاریخ مهلت</span>
+                  <strong>{{ sidebarData.workflow.expireDate }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>از تاریخ</span>
+                  <strong>{{ sidebarData.workflow.fromDate }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>تا تاریخ</span>
+                  <strong>{{ sidebarData.workflow.toDate }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4>شروع‌کننده</h4>
+              <div class="detail-card user-card">
+                <mat-icon>account_circle</mat-icon>
+                <div>
+                  <strong>{{ sidebarData.workflow.starterFirstname }} {{ sidebarData.workflow.starterLastname }}</strong>
+                  <span>{{ sidebarData.workflow.starterUsername }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4>زیر فرآیند ها ({{ sidebarData.workflow.correlations.length }})</h4>
+              <div class="correlation-list">
+                <div *ngFor="let corr of sidebarData.workflow.correlations" 
+                     class="correlation-item"
+                     (click)="onCorrelationClick(corr, sidebarData.workflow, $event)">
+                  <div class="correlation-item-header">
+                    <mat-icon>link</mat-icon>
+                    <strong>{{ corr.correlationId }}</strong>
+                  </div>
+                  <div class="correlation-item-body">
+                    <span class="badge" [ngStyle]="{'background-color': getStatusColor(corr.correlationStatus)}">
+                      {{ getStatusText(corr.correlationStatus) }}
+                    </span>
+                    <span>{{ corr.terminals.length }} موجودیت ها</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Correlation Details -->
+          <ng-container *ngIf="sidebarData.type === 'correlation' && sidebarData.correlation">
+            <div class="detail-section">
+              <h4>اطلاعات زیر فرآیند</h4>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <span>کد رهگیری</span>
+                  <strong>{{ sidebarData.correlation.correlationId }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>وضعیت</span>
+                  <span class="badge" [ngStyle]="{'background-color': getStatusColor(sidebarData.correlation.correlationStatus)}">
+                    {{ getStatusText(sidebarData.correlation.correlationStatus) }}
+                  </span>
+                </div>
+
+               
+                
+              </div>
+              
+            </div>
+
+            <div class="detail-section">
+              <h4>موجودیت ها ({{ sidebarData.correlation.terminals.length }})</h4>
+              <div class="terminal-list">
+                <div *ngFor="let term of sidebarData.correlation.terminals" 
+                     class="terminal-item"
+                     (click)="onTerminalClick(term, $event)">
+                  <div class="terminal-item-header">
+                    <span class="status-dot" [ngStyle]="{'background-color': getStatusColor(term.terminalStatus)}"></span>
+                    <strong>#{{ term.terminalId }}</strong>
+                  </div>
+                  <div class="terminal-item-body">
+                    <span>{{ getTerminalStatusText(term.terminalStatus) }}</span>
+                    <span>{{ term.terminalOwnerFirstname }} {{ term.terminalOwnerLastname }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+             <div  >
+                    <a (click)="enteringworkflow(sidebarData.correlation?.workflowId ?? 0)" class="enter-button">رفتن به زیر فرآیند</a>
+                </div>
+          </ng-container>
+
+          <!-- Terminal Details -->
+          <ng-container *ngIf="sidebarData.type === 'terminal' && sidebarData.terminal">
+            <div class="detail-section">
+              <h4>اطلاعات</h4>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <span>شناسه</span>
+                  <strong>{{ sidebarData.terminal.terminalId }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>وضعیت</span>
+                  <span class="badge" [ngStyle]="{'background-color': getStatusColor(sidebarData.terminal.terminalStatus)}">
+                    {{ getTerminalStatusText(sidebarData.terminal.terminalStatus) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4>زمان‌بندی</h4>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <span>تاریخ ایجاد</span>
+                  <strong>{{ sidebarData.terminal.terminalCreateDate }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>تاریخ ویرایش</span>
+                  <strong>{{ sidebarData.terminal.terminalModifyDate }}</strong>
+                </div>
+              </div>
+            </div>
+
+           
+
+            <div class="detail-section">
+              <h4 style="display: inline;">آخرین ویرایش </h4>
+              
+              <div class="detail-card user-card">
+                <mat-icon>edit</mat-icon>
+                <div>
+<span style="font-size: 13px; ">تغییر وضعیت به <span style="font-size: 13px; display: inline; color: rgb(36, 110, 1);">{{ getTerminalStatusText(sidebarData.terminal.terminalStatus)}} 
+</span> توسط  <strong>{{ sidebarData.terminal.terminalModifierFirstname }} {{ sidebarData.terminal.terminalModifierLastname }}</strong></span>
+                  <span style=" font-size: 13px;">{{ sidebarData.terminal.terminalModifierUsername }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div  >
+                    <a (click)="enteringTerminalList(sidebarData.terminal?.workflowId ?? 0,sidebarData.terminal?.correlationId ?? 0,sidebarData.terminal?.instanceId ?? 0)" class="enter-button">مشاهده موجودیت ها</a>
+                </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="custom-tooltip" *ngIf="tooltipVisible" [ngStyle]="{'left.px': tooltipX + 15, 'top.px': tooltipY + 15}">
+    <div [innerHTML]="tooltipContent"></div>
+  </div>
+</div>

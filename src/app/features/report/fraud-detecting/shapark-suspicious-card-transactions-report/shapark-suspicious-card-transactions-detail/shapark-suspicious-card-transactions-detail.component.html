@@ -1,0 +1,10 @@
+<div class="table-section">
+  <app-sleek-table
+  [columns]="detailsColumns"
+  [data]="report"
+  [enableHorizontalScroll]="true"
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  >
+</app-sleek-table>
+</div>

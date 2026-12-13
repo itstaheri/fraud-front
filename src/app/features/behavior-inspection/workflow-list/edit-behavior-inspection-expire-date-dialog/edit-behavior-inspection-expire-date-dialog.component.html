@@ -1,0 +1,32 @@
+
+ 
+ <div class="dialog-container" >
+ <span mat-dialog-title dir="rtl">
+    <mat-icon>edit_note</mat-icon>
+    <span> ویرایش تاریخ مهلت فرآیند </span>
+  </span>
+      <div class="custom-form" dir="rtl">
+  <div class="form-group">
+  <form  [formGroup]="updateForm">
+
+        <div class="row">
+             <div class="col-md-12 col-sm-12" >
+        <label class="custom-label">مهلت</label>
+        <app-persian-datetime-picker
+          [formControl]="expireDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+        </div>
+
+        
+      <div class="col-md-12 col-sm-12">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="update()">
+          ویرایش
+        </button>
+      </div>
+  </form>
+  </div>
+
+ </div>

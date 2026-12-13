@@ -1,0 +1,35 @@
+<div class="refer-modal">
+  <div class="modal-header">
+    <div class="header-title">
+      <mat-icon>list</mat-icon>
+      <span>لیست پایانه های درخواست</span>
+    </div>
+    <button class="close-x" (click)="dialogRef.close()">&times;</button>
+  </div>
+
+  <div class="modal-body">
+    <div class="table-container">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">ردیف</th>
+            <th>شناسه پایانه</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of data; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td class="fw-bold">{{ item.terminalId }}</td>
+          </tr>
+          <tr *ngIf="!data || data.length === 0">
+            <td colspan="2" class="text-center p-4">داده‌ای جهت نمایش وجود ندارد.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn-cancel" (click)="dialogRef.close()">بستن</button>
+  </div>
+</div>

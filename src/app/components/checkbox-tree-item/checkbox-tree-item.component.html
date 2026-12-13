@@ -1,0 +1,30 @@
+<div class="tree-item" [style.padding-right.px]="level * 20">
+  <div class="d-flex align-items-center">
+
+    <mat-icon 
+      *ngIf="item.childs && item.childs.length > 0"
+      class="tree-toggle-icon"
+      (click)="item.isExpanded = !item.isExpanded">
+      {{ item.isExpanded ? 'expand_more' : 'chevron_left' }}
+    </mat-icon>
+    <div *ngIf="!item.childs || item.childs.length === 0" class="tree-placeholder"></div>
+
+    <mat-checkbox
+      [checked]="item.isChecked || false"
+      [indeterminate]="item.isIndeterminate || false"
+      (change)="toggleChecked(item)"
+      class="flex-grow-1"
+    >
+      {{ item.name }}
+    </mat-checkbox>
+  </div>
+</div>
+
+<div *ngIf="item.isExpanded && item.childs && item.childs.length > 0" class="tree-children">
+  <app-checkbox-tree-item
+    *ngFor="let child of item.childs"
+    [item]="child"
+    [level]="level + 1"
+    (selectionChange)="onChildSelectionChange($event)"
+  ></app-checkbox-tree-item>
+</div>

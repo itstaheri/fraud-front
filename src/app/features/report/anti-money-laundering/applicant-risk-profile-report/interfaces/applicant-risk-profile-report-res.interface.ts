@@ -1,0 +1,40 @@
+import { SafeResourceUrl } from "@angular/platform-browser";
+
+export interface ApplicantRiskProfileRes {
+
+    merchantRequestPk : number
+    traceNo: string,
+    title : string,
+    termTypeShaparakTitle : string,
+    requestDate : string ,
+    personType : string,
+    nationality : string,
+    nationalID : string,
+    birthDate : string,
+    countryName : string,
+    passportExpireDate : string,
+    registerDate : string ,
+    shaparakMCCTitle : string,
+    fixRial : string,
+    fixCurrency : string,
+    portableRial : string,
+    portableCurrency : string,
+    androidRial : string,
+    androidCurrency : string,
+    postalCode : string, 
+    provinceName : string,
+    cityName : string,
+    telephoneNo1 : string,
+    ownerShipName : string,
+    mobileNo : string,
+    rentDate : string,
+    estimationCount : string,
+    rentExpiryDate : string,
+    estimationAmount : string,
+    score : number,
+    riskLevel : string,
+    merchantRequestStatus : string,
+    socialMediaVerified : string,
+    suspiciousPlatformConnection : string,
+   
+}

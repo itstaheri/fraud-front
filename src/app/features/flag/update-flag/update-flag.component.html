@@ -1,0 +1,41 @@
+<div class="slug">
+ <mat-icon>chevron_left</mat-icon>
+ <label>ویرایش نشانگر</label>
+</div>
+
+<div class="custom-form">
+ <div class="form-group">
+  <form (submit)="editFlag()" [formGroup]="editFlagForm">
+   <div class="row">
+
+         <div class="col-md-4 col-sm-12">
+          <label class="custom-label">عنوان</label>
+          <input formControlName="title" class="textbox" type="text" placeholder="عنوان را وارد کنید" />
+          <div *ngIf="editFlagForm.get('title')?.invalid && (editFlagForm.get('title')?.dirty || editFlagForm.get('title')?.touched)" class="text-danger">
+            <span *ngIf="editFlagForm.get('title')?.errors?.['required']">عنوان نشانگر الزامی هست.</span>
+          </div>
+        </div>
+        
+        <div class="col-md-1 col-sm-12 ">
+          <label class="custom-label">رنگ</label>
+          <input formControlName="hexColor" style="height: 45px; border-radius: 20%; padding: 0px; border: solid 1px rgb(255, 255, 255);"  type="color" placeholder="کد رنگ را وارد کنید" />
+        </div>
+        
+     
+    <div class="col-md-12 col-sm-12" *ngIf="editFlagForm.get('hexColor')?.invalid && (editFlagForm.get('hexColor')?.dirty || editFlagForm.get('hexColor')?.touched)">
+          <div class="text-danger mt-1">
+            <span *ngIf="editFlagForm.get('hexColor')?.errors?.['required']">انتخاب رنگ الزامی هست.</span>
+            <span *ngIf="editFlagForm.get('hexColor')?.errors?.['invalidHexColor']">فرمت رنگ انتخاب شده معتبر نیست.</span>
+          </div>
+        </div>
+
+    <div class="col-md-12 col-sm-12 mt-4">
+     <button class="btn-custom btn-custom-primary" type="submit" [disabled]="!editFlagForm.valid">
+      ویرایش نشانگر
+     </button>
+    </div>
+
+   </div>
+  </form>
+ </div>
+</div>

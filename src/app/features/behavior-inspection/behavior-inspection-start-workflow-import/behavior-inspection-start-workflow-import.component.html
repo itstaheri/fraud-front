@@ -1,0 +1,303 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>شروع فرآیند بازرسی رفتار مشکوک با فایل</label>
+</div>
+
+<div class="refer-modal">
+  <form [formGroup]="startworkflowForm" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="row g-3">
+
+        <!-- ردیف اول: شماره گزارش + عنوان + موجودیت -->
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">شماره گزارش</label>
+            <input
+              formControlName="reportNumber"
+              class="textbox"
+              type="text"
+              placeholder="شماره گزارش را وارد کنید" />
+            <div
+              *ngIf="startworkflowForm.get('reportNumber')?.invalid &&
+                     (startworkflowForm.get('reportNumber')?.dirty || startworkflowForm.get('reportNumber')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('reportNumber')?.errors?.['required']">شماره گزارش الزامی است.</span>
+              <span *ngIf="startworkflowForm.get('reportNumber')?.errors?.['maxlength']">شماره گزارش نمی‌تواند بیشتر از ۳۵ کاراکتر باشد.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">عنوان <span class="req">*</span></label>
+            <textarea
+              formControlName="description"
+              class="textbox"
+              rows="4"
+              placeholder="عنوان خود را بنویسید..."></textarea>
+            <div
+              *ngIf="startworkflowForm.get('description')?.invalid &&
+                     (startworkflowForm.get('description')?.dirty || startworkflowForm.get('description')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('description')?.errors?.['required']">عنوان الزامی است.</span>
+              <span *ngIf="startworkflowForm.get('description')?.errors?.['minlength']">عنوان باید حداقل ۵ کاراکتر باشد.</span>
+              <span *ngIf="startworkflowForm.get('description')?.errors?.['maxlength']">عنوان نمی‌تواند بیشتر از ۳۰۰ کاراکتر باشد.</span>
+            </div>
+            <div class="text-muted mt-1">
+              <small>{{ startworkflowForm.get('description')?.value?.length || 0 }}/300</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">موجودیت <span class="req">*</span></label>
+            <app-multi-select-dropdown
+              [options]="featureArgumentTypeIdOpetion"
+              [formControl]="featureArgumentTypeIdControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <div
+              *ngIf="startworkflowForm.get('featureArgumentTypeId')?.invalid &&
+                     (startworkflowForm.get('featureArgumentTypeId')?.dirty || startworkflowForm.get('featureArgumentTypeId')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('featureArgumentTypeId')?.errors?.['required']">انتخاب موجودیت الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ردیف دوم: کد، اولویت، دامنه -->
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">کد <span class="req">*</span></label>
+            <app-multi-select-dropdown
+              [options]="amlOpetion"
+              [formControl]="amlCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <div
+              *ngIf="startworkflowForm.get('amlCode')?.invalid &&
+                     (startworkflowForm.get('amlCode')?.dirty || startworkflowForm.get('amlCode')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('amlCode')?.errors?.['required']">انتخاب کد الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">اولویت <span class="req">*</span></label>
+            <app-multi-select-dropdown
+              [options]="priorityOpetion"
+              [formControl]="priorityControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <div
+              *ngIf="startworkflowForm.get('priority')?.invalid &&
+                     (startworkflowForm.get('priority')?.dirty || startworkflowForm.get('priority')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('priority')?.errors?.['required']">انتخاب اولویت الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">دامنه <span class="req">*</span></label>
+            <app-multi-select-dropdown
+              [options]="reportTypeOpetion"
+              [formControl]="reportTypeIdControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+            <div
+              *ngIf="startworkflowForm.get('reportTypeId')?.invalid &&
+                     (startworkflowForm.get('reportTypeId')?.dirty || startworkflowForm.get('reportTypeId')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('reportTypeId')?.errors?.['required']">انتخاب دامنه الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ردیف سوم: مهلت، از تاریخ، تا تاریخ -->
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">مهلت <span class="req">*</span></label>
+            <app-persian-datetime-picker
+              [formControl]="expireDateControl"
+              [disableTime]="true"
+              placeholder="فقط تاریخ را انتخاب کنید">
+            </app-persian-datetime-picker>
+            <div
+              *ngIf="startworkflowForm.get('expireDate')?.invalid &&
+                     (startworkflowForm.get('expireDate')?.dirty || startworkflowForm.get('expireDate')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('expireDate')?.errors?.['required']">انتخاب مهلت الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">از تاریخ <span class="req">*</span></label>
+            <app-persian-datetime-picker
+              [formControl]="fromDateControl"
+              [disableTime]="true"
+              placeholder="فقط تاریخ را انتخاب کنید">
+            </app-persian-datetime-picker>
+            <div
+              *ngIf="startworkflowForm.get('fromDate')?.invalid &&
+                     (startworkflowForm.get('fromDate')?.dirty || startworkflowForm.get('fromDate')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('fromDate')?.errors?.['required']">انتخاب تاریخ شروع الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">تا تاریخ <span class="req">*</span></label>
+            <app-persian-datetime-picker
+              [formControl]="toDateControl"
+              [disableTime]="true"
+              placeholder="فقط تاریخ را انتخاب کنید">
+            </app-persian-datetime-picker>
+            <div
+              *ngIf="startworkflowForm.get('toDate')?.invalid &&
+                     (startworkflowForm.get('toDate')?.dirty || startworkflowForm.get('toDate')?.touched)"
+              class="text-danger">
+              <span *ngIf="startworkflowForm.get('toDate')?.errors?.['required']">انتخاب تاریخ پایان الزامی است.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- آپلود فایل اصلی (اجباری) -->
+        <div class="col-md-6 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">فایل اصلی <span class="req">*</span></label>
+            <div class="file-upload-wrapper">
+              <label for="fileUpload" class="file-upload-label">
+                <mat-icon>cloud_upload</mat-icon>
+                <div class="file-upload-text">
+                  <ng-container *ngIf="!selectedFileName">
+                    فایل را <span>انتخاب</span> کنید
+                  </ng-container>
+                  <ng-container *ngIf="selectedFileName">
+                    <span class="selected-file-name" [title]="selectedFileName">{{ selectedFileName }}</span>
+                  </ng-container>
+                </div>
+                <small class="text-muted mt-1">فرمت مورد پذیرش: xlsx (حداکثر 10MB)</small>
+              </label>
+
+              <input
+                #fileInput
+                type="file"
+                id="fileUpload"
+                class="file-upload-input"
+                (change)="handleFileInput($event)"
+                accept=".xlsx,.csv" />
+
+              <div class="file-upload-actions">
+                <button type="button" class="sample-download-button" (click)="downloadSample($event)">
+                  دانلود فایل نمونه
+                </button>
+
+                <button
+                  type="button"
+                  class="remove-file-button"
+                  *ngIf="selectedFileName"
+                  (click)="removeFile()">
+                  <mat-icon>close</mat-icon>
+                  حذف فایل
+                </button>
+              </div>
+
+              <div
+                *ngIf="startworkflowForm.get('base64Content')?.invalid &&
+                       (startworkflowForm.get('base64Content')?.dirty || startworkflowForm.get('base64Content')?.touched)"
+                class="text-danger mt-2">
+                <span *ngIf="startworkflowForm.get('base64Content')?.errors?.['required']">انتخاب فایل الزامی است.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ضمیمه‌ها (اختیاری) -->
+        <div class="col-md-6 col-sm-12">
+          <div class="form-group">
+            <label class="custom-label">
+              ضمیمه‌ها
+              <span class="optional-badge">اختیاری</span>
+            </label>
+
+            <div class="file-upload-wrapper attachments-wrapper">
+              <label for="attachmentUpload" class="file-upload-label attachments-label">
+                <mat-icon>attach_file</mat-icon>
+                <div class="file-upload-text">
+                  <span>افزودن ضمیمه</span>
+                </div>
+                <small class="text-muted mt-1">
+                  {{ attachments.length }} / {{ maxAttachmentCount }} فایل — حداکثر 3MB هر فایل
+                </small>
+                <small class="text-muted d-block">
+                  فرمت‌ها: {{ attachmentAllowedExtensions.join('، ') }}
+                </small>
+              </label>
+
+              <input
+                #attachmentInput
+                type="file"
+                id="attachmentUpload"
+                class="file-upload-input"
+                (change)="handleAttachmentInput($event)"
+                [accept]="attachmentAccept"
+                multiple />
+
+              <div *ngIf="readingAttachments" class="reading-indicator">
+                <div class="spinner-small"></div>
+                <span>در حال خواندن فایل‌ها...</span>
+              </div>
+
+              <!-- لیست ضمیمه‌ها -->
+              <ul class="attachments-list" *ngIf="attachments.length > 0">
+                <li *ngFor="let att of attachments; let i = index" class="attachment-item">
+                  <mat-icon class="attachment-icon">description</mat-icon>
+                  <div class="attachment-info">
+                    <span class="attachment-name" [title]="att.fileOriginalName">{{ att.fileOriginalName }}</span>
+                    <small class="attachment-size">{{ formatFileSize(att.size) }}</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="attachment-remove"
+                    (click)="removeAttachment(i)"
+                    title="حذف">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="btn-submit" [disabled]="startworkflowForm.invalid || loading || readingAttachments">
+        <span *ngIf="!loading">شروع فرآیند</span>
+        <div *ngIf="loading" class="spinner"></div>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,22 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>لیست پیام های پیشفرض ارجاع فرآیند</label>
+</div>
+ <div class="header-actions mb-4 text-left" *ngIf="auth.hasPermissionContains('AddReferBaseDescription')">
+        <button class="btn-custom btn-custom-primary" (click)="addNewMessage()">
+            <mat-icon>add</mat-icon>
+            افزودن پیام جدید
+        </button>
+    </div>
+
+<div class="table-section">
+ <app-sleek-table
+ [columns]="columns"
+ [data]="messages"
+ [enableHorizontalScroll]="true"
+ (loadMore)="onLoadMore()"
+ (sortChange)="onSortChange($event)"
+
+
+ >
+</app-sleek-table>

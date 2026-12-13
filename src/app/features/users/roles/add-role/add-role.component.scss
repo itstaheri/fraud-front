@@ -1,0 +1,252 @@
+/* ===== Search bar ===== */
+.search-container {
+  .search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .search-icon {
+      position: absolute;
+      right: 12px;
+      color: #1e6bd6;
+      font-size: 20px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 42px 10px 42px;
+      border: 1.5px solid #d6e4f5;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #ffffff;
+      transition: all 0.25s ease;
+
+      &:focus {
+        outline: none;
+        border-color: #1e6bd6;
+        box-shadow: 0 0 0 4px rgba(30, 107, 214, 0.12);
+      }
+
+      &::placeholder {
+        color: #9bb0c9;
+      }
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      left: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 18px;
+        color: #6c8db5;
+      }
+
+      &:hover {
+        background-color: #eaf2fc;
+        mat-icon { color: #1e6bd6; }
+      }
+    }
+  }
+}
+
+.no-results {
+  text-align: center;
+  padding: 22px;
+  color: #6c8db5;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    color: #a8c2e0;
+  }
+
+  p { margin: 0; font-size: 14px; }
+}
+
+/* ===== Tree container ===== */
+.permission-tree {
+  background: #ffffff;
+  border: 1.5px solid #d6e4f5;
+  border-radius: 12px;
+  padding: 14px 18px;
+  max-height: 420px;
+  overflow-y: auto;
+  box-shadow: 0 1px 2px rgba(30, 107, 214, 0.04) inset;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #f1f6fc;
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #b7cde8;
+    border-radius: 4px;
+
+    &:hover { background: #8bb0dc; }
+  }
+}
+
+/* ===== Tree list ===== */
+.tree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-item {
+  margin: 2px 0;
+}
+
+.tree-list .tree-list {
+  padding-right: 22px;
+  border-right: 1.5px dashed #dbe7f5;
+  margin-right: 8px;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  transition: background 0.18s ease;
+  cursor: pointer;
+
+  &:hover {
+    background: #f2f8ff;
+  }
+
+  &.checked {
+    background: #e9f2fe;
+  }
+
+  &.indeterminate {
+    background: #f2f8ff;
+  }
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #1e6bd6;
+  transition: background 0.18s ease;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+  }
+
+  &:hover {
+    background: #d9e8fb;
+  }
+}
+
+.toggle-placeholder {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Checkbox */
+.checkbox-wrapper {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+
+  input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+
+    &:checked + .custom-checkbox,
+    &:indeterminate + .custom-checkbox {
+      background: #1e6bd6;
+      border-color: #1e6bd6;
+      color: #ffffff;
+    }
+  }
+
+  .custom-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.8px solid #b7cde8;
+    background: #ffffff;
+    color: transparent;
+    transition: all 0.18s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+      font-weight: bold;
+    }
+  }
+
+  &:hover .custom-checkbox {
+    border-color: #1e6bd6;
+    box-shadow: 0 0 0 3px rgba(30, 107, 214, 0.1);
+  }
+}
+
+.item-label {
+  flex: 1;
+  font-size: 14px;
+  color: #234;
+  user-select: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #1e6bd6;
+  }
+}
+
+.text-danger {
+  color: #d9342b;
+  font-size: 13px;
+}
+
+.btn-custom-success {
+  background: #1e6bd6;
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #1857ad;
+  }
+
+  &:disabled {
+    background: #a8c2e0;
+    cursor: not-allowed;
+  }
+}

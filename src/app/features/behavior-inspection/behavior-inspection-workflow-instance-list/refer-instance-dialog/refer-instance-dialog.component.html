@@ -1,0 +1,67 @@
+<!-- refer-instance-dialog.component.html -->
+<div class="refer-modal">
+  <div class="modal-header">
+    <div class="header-title">
+      <mat-icon>reply</mat-icon>
+      <span>ارجاع</span>
+    </div>
+    <button class="close-x" (click)="dialogRef.close()">&times;</button>
+  </div>
+
+  <form [formGroup]="referForm" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="form-group mb-4">
+        <label class="custom-label">نوع ارجاع <span class="req">*</span></label>
+        <select class="form-control" formControlName="referType" (change)="onReferTypeChange()">
+          <option *ngIf="auth.hasPermissionContains('ReferBehaviorInspectionWorkflow')" value="manual">ارجاع به کاربر</option>
+          <option *ngIf="data.canAutoRefer && auth.hasPermissionContains('AutoReferBehaviorInspectionWorkflow')" value="auto">ارجاع خودکار</option>
+        </select>
+      </div>
+
+      <div class="form-group mb-4" *ngIf="referForm.get('referType')?.value === 'manual'">
+        <label class="custom-label">انتخاب کاربر دریافت‌کننده <span class="req">*</span></label>
+        <app-workflow-user-refer [WorkflowId]="1" [FormControl]="nextUsernameControl"></app-workflow-user-refer>
+      </div>
+
+      <div class="form-group">
+        <label class="custom-label">پیام <span class="req">*</span></label>
+        <app-multi-select-dropdown [options]="referBaseMessagesOptions" [formControl]="workflowReferBaseDescriptionIdControl"
+          placeholder="انتخاب پیام" [searchable]="true" [mode]="'single'" (selectionChange)="selectBaseMessage($event)">
+        </app-multi-select-dropdown>
+      </div>
+
+      <div class="form-group">
+        <label class="custom-label">توضیحات</label>
+        <textarea formControlName="description" class="textbox" rows="4" >
+        </textarea>
+      </div>
+
+      <div class="form-group attachment-section">
+        <label class="custom-label">پیوست‌ها</label>
+        <div class="upload-btn-wrapper">
+          <button type="button" class="btn-upload">
+            <mat-icon>attach_file</mat-icon>
+            انتخاب فایل
+          </button>
+          <input type="file" multiple (change)="onFileSelected($event)" />
+        </div>
+        
+        <div class="file-list" *ngIf="filePreviews.length > 0">
+          <div class="file-item" *ngFor="let file of filePreviews; let i = index">
+            <span>{{ file.name }}</span>
+            <mat-icon class="remove-icon" (click)="removeFile(i)">delete</mat-icon>
+          </div>
+        </div>
+      </div>
+      <span style="display:block" class="alert alert-primary">فرمت های مجاز : csv , pdf , docx , xlsx , png , jpg</span>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="dialogRef.close()">انصراف</button>
+      <button type="submit" class="btn-submit" [disabled]="referForm.invalid || loading">
+        <span *ngIf="!loading">تایید و ارسال</span>
+        <div *ngIf="loading" class="spinner"></div>
+      </button>
+    </div>
+  </form>
+</div>

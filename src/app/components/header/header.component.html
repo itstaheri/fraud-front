@@ -1,0 +1,63 @@
+<div class="header-content-wrapper">
+  
+  <div class="header-left-section">
+    
+ <button class="mobile-menu-btn" (click)="onMenuToggle()" 
+            *ngIf="!showToggleButton" mat-icon-button>
+      <mat-icon>menu</mat-icon>
+    </button>
+    
+    <!-- دکمه toggle برای دسکتاپ -->
+    <button type="button" class="desktop-toggle-btn" (click)="onMenuToggle()" 
+            *ngIf="showToggleButton" mat-icon-button
+            [matTooltip]="toggleTooltip">
+      <mat-icon>{{ toggleIcon }}</mat-icon>
+    </button>
+    
+    
+    <!-- ناوبری هوشمند -->
+    <div class="navigation-section">
+      <!-- <div class="breadcrumbs">
+        <a routerLink="/home" class="breadcrumb-link">
+          <div class="breadcrumb-item">
+            <mat-icon class="breadcrumb-icon">home</mat-icon>
+            <span>خانه</span>
+          </div>
+        </a>
+        <div class="separator">
+          <mat-icon>chevron_left</mat-icon>
+        </div>
+        <div class="current-page-container">
+          <span class="current-page">داشبورد اصلی</span>
+          <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
+        </div>
+      </div> -->
+      
+      <div class="datetime-display">
+        <div class="date">{{Datetime}}</div>
+      </div>
+
+      
+    </div>
+  </div>
+
+  <div class="header-right-section">
+    
+    <div class="action-buttons">
+      <button [disabled]="!enableNotificationBox" (click)="openNotificatios()" class="action-btn notification-btn">
+        <mat-icon>notifications</mat-icon>
+        <span class="notification-badge">{{notificationCount > 9 ? '9+' : notificationCount}}</span>
+      </button>
+      
+     
+    </div>
+
+
+      <button class="logout-btn-independent" (click)="logout()" mat-icon-button matTooltip="خروج از سامانه">
+    <mat-icon>exit_to_app</mat-icon>
+  </button>
+ 
+  </div>
+
+</div>
+

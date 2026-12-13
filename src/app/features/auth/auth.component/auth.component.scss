@@ -1,0 +1,451 @@
+
+
+* {
+}
+
+.login-container {
+    margin-top: 60px !important;
+    display: flex;
+    width: 90%;
+    max-width: 1300px;
+    margin: 0 auto;
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 
+        0 30px 60px -15px rgba(0, 20, 40, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.login-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 
+        0 40px 80px -20px rgba(0, 50, 100, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+}
+.image-column {
+    flex: 1.5;
+    position: relative;
+    overflow: hidden;
+    min-height: 700px;
+    background: radial-gradient(circle at 30% 40%, #0b3b5e 0%, #021a2b 100%);
+}
+
+.image-column img {
+    width: 100%;
+    height: 100%;
+}
+
+
+.image-column .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
+}
+
+.image-column::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(rgba(0, 230, 200, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 230, 200, 0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.image-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+}
+
+.welcome-text {
+    text-align: center;
+    color: white;
+    backdrop-filter: blur(5px);
+    padding: 30px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.auth-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    line-height: 1.4;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    background: linear-gradient(to right, #ffffff, #b0e0e6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.auth-description {
+    font-size: 1.2rem;
+    opacity: 0.85;
+    font-weight: 300;
+    line-height: 1.9;
+    max-width: 420px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    padding-top: 20px;
+    color: #e0f2fe;
+}
+
+/* ============================================= */
+/* ستون فرم با طراحی مدرن */
+/* ============================================= */
+.form-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 33px 50px;
+    position: relative;
+    background: rgba(252, 253, 254, 0.7);
+    backdrop-filter: blur(20px);
+}
+
+.login-box {
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+}
+
+.logo-section {
+    margin-bottom: 45px;
+}
+
+.app-logo {
+    display: block;
+    margin-bottom: 25px;
+}
+
+/* استایل متن لوگو */
+.logo-text {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #003153 0%, #007a6e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    display: block;
+}
+
+h2 {
+    font-size: 2.2rem;
+    color: #0f172a;
+    margin-top: 10px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+    color: #475569;
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0;
+    opacity: 0.8;
+}
+
+/* ============================================= */
+/* استایل تایمر کد یکبارمصرف */
+/* ============================================= */
+.time-container.stylish {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 16px;
+    color: #1e293b;
+    background-color: rgba(0, 150, 136, 0.05);
+    padding: 12px 18px;
+    border-radius: 12px;
+    border-left: 4px solid #007a6e;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    margin: 5px 0 25px;
+}
+
+.time-container.stylish mat-icon {
+    color: #007a6e;
+    font-size: 22px;
+    animation: pulse-icon 2s infinite;
+}
+
+.time-container.stylish span {
+    font-weight: 500;
+}
+
+.time-container.stylish span span {
+    color: #b91c1c;
+    font-size: 18px;
+    font-weight: 700;
+    background: rgba(185, 28, 28, 0.1);
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+.time-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ============================================= */
+/* فیلدهای ورودی */
+/* ============================================= */
+.form-group {
+    margin-bottom: 28px;
+    text-align: right;
+    animation: fadeInRight 0.5s ease-out both;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    color: #334155;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+
+.input-wrapper {
+    position: relative;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.input-wrapper:focus-within {
+    border-color: #007a6e;
+    box-shadow: 
+        0 0 0 5px rgba(0, 122, 110, 0.12);
+    transform: translateY(-1px);
+}
+
+.input-icon {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1.2em;
+    z-index: 2;
+    transition: color 0.3s ease;
+}
+
+.input-wrapper:focus-within .input-icon {
+    color: #007a6e;
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    font-family: sans-serif;
+    padding: 17px 55px 17px 20px;
+    border: none;
+    border-radius: 14px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 0.9em;
+    background-color: transparent;
+    transition: all 0.3s ease;
+    color: #0f172a;
+    font-weight: 500;
+}
+
+input[type="text"]::placeholder, input[type="password"]::placeholder {
+    color: #cbd5e1;
+    font-weight: 400;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 18px 24px;
+    background: linear-gradient(115deg, #0f3b51 0%, #0b1491c4 50%, #000833 100%);
+    background-size: 200% auto;
+    color: white;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 1.15em;
+    font-weight: 700;
+    margin-top: 30px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+        0 15px 25px -8px rgba(0, 80, 70, 0.4);
+    animation: fadeInUp 0.5s ease-out 0.3s both;
+    letter-spacing: 0.5px;
+}
+
+/* خط رونده روی دکمه */
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.7s ease;
+}
+
+.btn-primary:hover {
+    background-position: right center;
+    transform: translateY(-4px);
+    box-shadow: 
+        0 20px 35px -5px rgba(0, 80, 70, 0.5);
+}
+
+.btn-primary:hover::after {
+    left: 100%;
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+    box-shadow: 
+        0 10px 20px rgba(0, 80, 70, 0.4);
+}
+
+.btn-loading {
+    display: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid transparent;
+    border-top: 2px solid #ffffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.btn-primary.loading .btn-text {
+    opacity: 0;
+}
+
+.btn-primary.loading .btn-loading {
+    display: block;
+}
+
+@keyframes spin {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    100% { transform: translateY(-50%) rotate(360deg); }
+}
+
+@keyframes pulse-icon {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); color: #00b8a0; }
+    100% { transform: scale(1); }
+}
+
+/* فوتر فرم */
+.form-footer {
+    margin-top: 35px;
+    text-align: center;
+    animation: fadeInUp 0.5s ease-out 0.4s both;
+}
+
+.forgot-password {
+    display: inline-block;
+    font-size: 0.95em;
+    color: #007a6e;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.forgot-password:hover {
+    background: rgba(0, 122, 110, 0.08);
+    color: #004d40;
+}
+
+/* ============================================= */
+/* رسپانسیو */
+/* ============================================= */
+@media (max-width: 1100px) {
+    .login-container { max-width: 1000px; }
+    .auth-title { font-size: 2.2rem; }
+}
+
+@media (max-width: 992px) {
+    .login-container {
+        margin-top: 40px !important;
+        flex-direction: column;
+        width: 95%;
+        max-width: 480px;
+        border-radius: 24px;
+    }
+    
+    .image-column {
+        display: none;
+    }
+    
+    .form-column {
+        padding: 50px 35px;
+        backdrop-filter: blur(15px);
+    }
+    
+    h2 { font-size: 2rem; }
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        margin-top: 20px !important;
+        width: 98%;
+        border-radius: 20px;
+    }
+    
+    .form-column {
+        padding: 40px 20px;
+    }
+    
+    .btn-primary {
+        padding: 16px 20px;
+        font-size: 1.05em;
+    }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(15px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+
+

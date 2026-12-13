@@ -1,0 +1,282 @@
+/* ============================================================
+   Action Dialog - Enterprise Blue Theme
+   ============================================================ */
+
+.action-dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: inherit;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* ==================== Header ==================== */
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: rgba(59, 131, 246, 0.911);
+  border-bottom: 1px solid #1e3a8a;
+  color: #ffffff;
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+      color: #dbeafe;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+  }
+
+  .close-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+/* ==================== Body ==================== */
+.dialog-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  background: #f7f9fc;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #eef2f7;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+}
+
+/* ==================== Target Info Banner ==================== */
+.target-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+  margin-bottom: 18px;
+  color: #1e3a8a;
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #1e40af;
+  }
+
+  strong {
+    color: #1e40af;
+    font-weight: 600;
+  }
+}
+
+/* ==================== Form Grid ==================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    letter-spacing: 0.1px;
+  }
+}
+
+/* ==================== Textarea ==================== */
+.form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #1e293b;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.6;
+
+  &::placeholder {
+    color: #94a3b8;
+  }
+
+  &:hover {
+    border-color: #94a3b8;
+  }
+
+  &:focus {
+    border-color: #1e40af;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+  }
+}
+
+/* ==================== Char Counter ==================== */
+.char-counter {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 11px;
+  color: #94a3b8;
+  letter-spacing: 0.2px;
+
+  .warning {
+    color: #dc2626;
+    font-weight: 600;
+  }
+}
+
+/* ==================== Validation Error ==================== */
+.text-danger {
+  color: #dc2626;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* ==================== Footer ==================== */
+.dialog-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #ffffff;
+}
+
+/* ==================== Cancel Button ==================== */
+.btn-cancel {
+  padding: 9px 22px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  &:active {
+    background: #e2e8f0;
+  }
+}
+
+/* ==================== Submit Button ==================== */
+.btn-submit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 22px;
+  border-radius: 6px;
+  border: none;
+  background: #1e40af;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 4px rgba(30, 64, 175, 0.15);
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    background: #1e3a8a;
+    box-shadow: 0 4px 10px rgba(30, 64, 175, 0.28);
+  }
+
+  &:active:not(:disabled) {
+    background: #172554;
+    box-shadow: 0 1px 3px rgba(30, 64, 175, 0.2);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    background: #94a3b8;
+  }
+}

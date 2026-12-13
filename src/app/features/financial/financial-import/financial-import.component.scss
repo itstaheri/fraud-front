@@ -1,0 +1,169 @@
+
+$primary-color: #6200EE; 
+$secondary-color: #03DAC6;
+$border-radius: 12px;
+$transition-speed: 0.3s;
+
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #f5f5f5;
+  border-radius: $border-radius;
+}
+
+.import-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 30px;
+  background-color: white;
+  border-radius: $border-radius;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.5s ease-out; 
+}
+
+.sample-download-button {
+  background-color: #f0f0f0; 
+  color: #3f51b5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  transition: background-color 0.3s;
+  margin-top: 5px; 
+  display: block; 
+  width: fit-content; 
+
+  margin-left: 0;
+}
+
+.sample-download-button:hover {
+  background-color: #e0e0e0;
+}
+.file-upload-wrapper {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.file-upload-input {
+  display: none; 
+}
+
+.file-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  border: 2px dashed $primary-color; 
+  border-radius: $border-radius;
+  background-color: #fcfcff;
+  color: #555;
+  cursor: pointer;
+  transition: all $transition-speed ease;
+  
+  &:hover {
+    background-color: lighten($primary-color, 45%); 
+    border-color: darken($primary-color, 10%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba($primary-color, 0.2);
+  }
+}
+
+.file-icon {
+  font-size: 40px;
+  color: $primary-color;
+  margin-bottom: 10px;
+  animation: bounceIn $transition-speed * 2; 
+}
+
+.file-upload-text {
+  font-weight: 500;
+  margin-top: 10px;
+  span {
+    color: $primary-color;
+    font-weight: bold;
+  }
+}
+
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  transition: border-color $transition-speed;
+  
+  &:focus {
+    border-color: $secondary-color;
+    outline: none;
+    box-shadow: 0 0 5px rgba($secondary-color, 0.5);
+  }
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  background-color: $primary-color;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color $transition-speed, transform $transition-speed;
+  
+  &:hover:not(:disabled) {
+    background-color: darken($primary-color, 10%);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+    0%, 20%, 40%, 60%, 80%, 100% {
+        transition-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+    }
+    0% {
+        opacity: 0;
+        transform: scale3d(.3, .3, .3);
+    }
+    20% {
+        transform: scale3d(1.1, 1.1, 1.1);
+    }
+    40% {
+        transform: scale3d(.9, .9, .9);
+    }
+    60% {
+        opacity: 1;
+        transform: scale3d(1.03, 1.03, 1.03);
+    }
+    80% {
+        transform: scale3d(.97, .97, .97);
+    }
+    100% {
+        opacity: 1;
+        transform: scale3d(1, 1, 1);
+    }
+}

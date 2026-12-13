@@ -1,0 +1,86 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>{{title}}</label> 
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="dateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+     
+
+       
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">نوع گزارش</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="types"
+          [formControl]="reportTypeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="false"
+          [showSelectAll]="false"
+          [mode]="'single'"
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+     <div class="col-md-2 col-sm-12">
+        <label class="custom-label">نوع مقایسه</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="compareTypes"
+          [formControl]="compareTypeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="false"
+          [showSelectAll]="false"
+          [mode]="'single'"
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+        <div class="col-md-2 col-sm-12" *ngIf="compareTypeControl.value == 2">
+        <label class="custom-label">مبلغ تراکنش</label>
+        <input  formControlName="compareCondition" class="textbox" type="text" placeholder="به ریال" appThousandSeparator>
+      </div>
+      <div class="col-md-2 col-sm-12" *ngIf="compareTypeControl.value == 1">
+        <label class="custom-label">تعداد تراکنش</label>
+        <input  formControlName="compareCondition" class="textbox" type="text"  >
+      </div>
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">ضریب</label>
+        <input  formControlName="monthlyCoefficient" class="textbox" type="number">
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+   
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableRowSelection]="true"
+  [enableHorizontalScroll]="true"
+  [ReportExport]="reportExport"
+        [featureArgumentTypeId]="null"
+          [behaviorInspectionBaseField]="'nationalId'"
+
+        [ReportTypeId]="ReportTypeId"
+[amlCode]="amlCode"
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">
+</app-sleek-table>
+</div>

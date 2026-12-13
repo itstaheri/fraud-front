@@ -1,0 +1,116 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>
+        <mat-icon>person</mat-icon>
+
+    ویرایش کاربر زنجیره</h2>
+
+  <mat-dialog-content [formGroup]="nodeForm" style="    font-family: 'IRANSans' ;"> 
+    <div class="form-field">
+      <label>انتخاب کاربر</label>
+      <app-multi-select-dropdown 
+        [options]="userOptions" 
+        formControlName="userId"
+         [mode]="'single'"
+        (searchChange)="onUserSearch($event)">
+      </app-multi-select-dropdown>
+    </div>
+
+    <!-- <div class="form-field" *ngIf="nodeForm.contains('typeId')">
+      <label>نوع سمت / شرکت</label>
+      <app-multi-select-dropdown 
+        [options]="companyTypeOptions" 
+        formControlName="typeId"
+        [mode]="'single'">
+      </app-multi-select-dropdown>
+    </div> -->
+
+     <!-- <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canAcceptTargets">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت تایید و پذیرش 
+        </span>
+      </label>
+    </div> -->
+      <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false && data.parentId != null " >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canChangeToReview">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت تغییر وضعیت به درانتظار بررسی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false &&  data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasActionAndScope">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج اقدام و دامنه/زیرگزینه
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false &&  data.parentId != null"  >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasHandlingResult">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نتیجه رسیدگی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false &&  data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasInspectionResult">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نتیجه بررسی
+        </span>
+      </label>
+    </div>
+     <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false &&  data.parentId == null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasManagerDecision" [checked]="true">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج تصمیم مدیر
+        </span>
+      </label>
+    </div>
+   
+     <div class="form-check-field card-hover" *ngIf="this.data.selfUpdate == false &&  data.parentId != null" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="hasViolationType">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت درج نوع تخلف
+        </span>
+      </label>
+    </div>
+     <!-- <div class="form-check-field" *ngIf="data.workflowId === 1 && data.parentId != null">
+      <label class="checkbox-container">
+        <input type="checkbox" formControlName="assignable" [checked]="getAssignableControl.value == true " >
+        <span class="checkmark"></span>
+ قابلیت ارجاع اولیه فرآیند   
+   </label>
+    </div> -->
+
+       <div class="form-check-field card-hover" *ngIf=" data.hasChild && this.data.selfUpdate == false" >
+      <label class="checkbox-container modern-checkbox">
+        <input type="checkbox" formControlName="canAutoRefer" [checked]="true">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">
+          قابلیت ارجاع خودکار
+        </span>
+      </label>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button class="btn-cancel" (click)="onCancel()">انصراف</button>
+    <button class="btn-save" [disabled]="nodeForm.invalid || loadingUsers" (click)="onSave()">
+      {{ loadingUsers ? 'در حال ذخیره...' : 'ویرایش' }}
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,864 @@
+<!-- 
+<div class="slug" [routerLink]="['/behavior-inspection/list']">
+  <mat-icon>chevron_right</mat-icon>
+  <label>بازگشت</label>
+</div>
+
+<div class="instance-container">
+  <div class="filter-bar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchTrackCode"
+        (input)="applyFilters()"
+        placeholder="جستجو بر اساس کد رهگیری یا کد مرحله..."
+        class="search-input"
+      />
+      <button
+        *ngIf="searchTrackCode"
+        class="clear-search-btn"
+        (click)="searchTrackCode = ''; applyFilters()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="filter-controls">
+      <div class="status-filters">
+        <button
+          class="filter-chip"
+          [class.active]="statusFilter === 'all'"
+          (click)="statusFilter = 'all'; applyFilters()"
+        >
+          <mat-icon>format_list_bulleted</mat-icon>
+          همه
+          <span class="count-badge">{{ allGroupedInstances.length }}</span>
+        </button>
+
+        <button
+          class="filter-chip pending"
+          [class.active]="statusFilter === 'assigned'"
+          (click)="statusFilter = 'assigned'; applyFilters()"
+        >
+          <mat-icon>hourglass_empty</mat-icon>
+          در انتظار بررسی
+        </button>
+
+        <button
+          class="filter-chip closed"
+          [class.active]="statusFilter === 'closed'"
+          (click)="statusFilter = 'closed'; applyFilters()"
+        >
+          <mat-icon>check_circle</mat-icon>
+          به اتمام رسیده
+        </button>
+      </div>
+
+      <div class="assignee-filter">
+        <mat-icon class="assignee-filter-icon">person_search</mat-icon>
+
+        <select
+          class="assignee-select"
+          name="assigneeFilter"
+          [(ngModel)]="assigneeFilter"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="mine">منتظر بررسی من</option>
+          <option value="others">منتظر بررسی سایر کاربران</option>
+        </select>
+      </div>
+
+      <div class="sort-controls">
+        <button class="sort-btn" (click)="toggleDateSort()">
+          <mat-icon>sort</mat-icon>
+          <span>مرتب‌سازی:</span>
+          <span class="sort-direction">
+            {{ dateSort === 'newest' ? 'جدیدترین' : 'قدیمی‌ترین' }}
+          </span>
+          <mat-icon class="sort-arrow">
+            {{ dateSort === 'newest' ? 'arrow_downward' : 'arrow_upward' }}
+          </mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="active-filters"
+      *ngIf="searchTrackCode || statusFilter !== 'all' || assigneeFilter === 'others'"
+    >
+      <div class="filter-tags">
+        <span class="results-count">
+          <mat-icon>filter_alt</mat-icon>
+          {{ groupedInstances.length }} نتیجه یافت شد
+        </span>
+
+        <span *ngIf="searchTrackCode" class="filter-tag">
+          <mat-icon>tag</mat-icon>
+          جستجو: {{ searchTrackCode }}
+          <button (click)="searchTrackCode = ''; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+
+        <span *ngIf="statusFilter !== 'all'" class="filter-tag">
+          <mat-icon>label</mat-icon>
+          وضعیت:
+          {{
+            getStatusText(
+              statusFilter === 'pending'
+                ? 0
+                : statusFilter === 'assigned'
+                ? 1
+                : statusFilter === 'referred'
+                ? 2
+                : 3
+            )
+          }}
+          <button (click)="statusFilter = 'all'; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+
+        <span *ngIf="assigneeFilter === 'others'" class="filter-tag">
+          <mat-icon>person</mat-icon>
+          {{ getSelectedAssigneeLabel() }}
+          <button (click)="assigneeFilter = 'mine'; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      </div>
+
+      <button class="clear-all-btn" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        پاک کردن همه فیلترها
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngFor="let group of groupedInstances"
+    class="instance-card"
+    [class.expanded]="expandedCorrelationId === group.correlationId"
+  >
+    <div
+      class="card-header-main"
+      (click)="toggleInstance(group.correlationId)"
+    >
+      <div class="header-left">
+        <div class="track-code-container">
+          <mat-icon class="tracking-icon">tag</mat-icon>
+          <span class="track-code">
+            کد رهگیری: {{ group.correlationId }}
+          </span>
+        </div>
+
+        <div
+          class="instance-title"
+          (click)="viewTargetList($event, group)"
+        >
+          {{ group.title }}
+          <mat-icon class="redirect-icon">open_in_new</mat-icon>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="meta-wrapper">
+          <div
+            class="status-badge"
+            [ngClass]="getStatusClass(group.lastStatus)"
+          >
+            <mat-icon>radio_button_checked</mat-icon>
+            {{ group.lastStatusTitle }}
+          </div>
+
+          <div class="user-info" *ngIf="group.lastStatus !== 3">
+            <mat-icon>person_outline</mat-icon>
+            <div class="user-info-text">
+              <small>منتظر بررسی</small>
+              <strong>
+                {{ group.assigendToFirstname + ' ' + group.assigendToLastname }}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="terminal-badge"
+          (click)="viewTargetList($event, group)"
+        >
+          <mat-icon>dvr</mat-icon>
+          {{ group.targetCount }} مورد
+        </div>
+
+        <mat-icon class="expand-arrow">
+          {{
+            expandedCorrelationId === group.correlationId
+              ? 'keyboard_arrow_up'
+              : 'keyboard_arrow_down'
+          }}
+        </mat-icon>
+      </div>
+    </div>
+
+    <div
+      class="card-content"
+      *ngIf="
+        expandedCorrelationId === group.correlationId ||
+        expandSearchedCorrelation(group)
+      "
+    >
+      <div class="timeline-container">
+        <div
+          class="timeline-item"
+          *ngFor="let step of group.history; let last = last"
+          [class.highlighted-step]="isStepHighlighted(step)"
+        >
+          <div
+            class="timeline-marker"
+            [class.active]="last"
+            [class.highlighted]="isStepHighlighted(step)"
+          ></div>
+
+          <div
+            class="timeline-content"
+            [class.last-step]="last"
+            [class.highlighted-content]="isStepHighlighted(step)"
+          >
+            <div class="step-header">
+              <div class="step-meta">
+                <span class="step-user">
+                  از:
+                  <b>
+                    {{
+                      step.assignedFromFirstname + ' ' +
+                      step.assignedFromLastname || 'شروع فرآیند'
+                    }}
+                  </b>
+                  <mat-icon>arrow_back</mat-icon>
+                  به:
+                  <b
+                    [class.delegation-highlight-assignuserrelaced]="
+                      hasDelegationKeyword(step.referDescription)
+                    "
+                  >
+                    {{
+                      step.assigendToFirstname + ' ' +
+                      step.assigendToLastname
+                    }}
+                  </b>
+                </span>
+
+                <span class="step-date">
+                  <mat-icon>schedule</mat-icon>
+                  <span dir="ltr">{{ step.stepDate }}</span>
+                </span>
+              </div>
+
+              <span
+                class="step-track"
+                [class.highlighted-track]="isStepHighlighted(step)"
+              >
+                مرحله: {{ step.trackCode }}
+                <mat-icon
+                  *ngIf="isStepHighlighted(step)"
+                  class="search-match-icon"
+                >
+                  search
+                </mat-icon>
+              </span>
+            </div>
+
+            <div
+              class="refer-desc-box"
+              [class.delegation-highlight]="
+                hasDelegationKeyword(step.referDescription)
+              "
+            >
+              <div class="desc-header">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <strong>توضیحات ارجاع دهنده:</strong>
+              </div>
+
+              <p>{{ step.referDescription }}</p>
+
+              <br style="color: black;" />
+
+              <p
+                *ngIf="hasDelegationKeyword(step.referDescription)"
+                style="margin-top: 5px; border-radius: 0px; padding: 5px; border-top: solid 1px rgba(0, 0, 0, 0.253); font: bold; color: rgba(13, 14, 13, 0.726);"
+              >
+                فرآیند های کاربر
+                {{
+                  step.assignedFromFirstname + ' ' +
+                  step.assignedFromLastname
+                }}
+                از این پس توسط کاربر
+                {{
+                  step.assigendToFirstname + ' ' +
+                  step.assigendToLastname
+                }}
+                ادامه پیدا میکند.
+              </p>
+            </div>
+
+            <div class="step-attachments-container">
+              <div
+                class="section-title-collapsible"
+                (click)="toggleStepFiles(step.id)"
+              >
+                <div class="title-left">
+                  <mat-icon class="attach-icon">attach_file</mat-icon>
+                  <span>مشاهده فایل‌های ضمیمه شده</span>
+                  <span
+                    class="file-count"
+                    *ngIf="instanceFiles[step.id]?.length"
+                  >
+                    ({{ instanceFiles[step.id].length }})
+                  </span>
+                </div>
+
+                <mat-icon class="toggle-icon">
+                  {{
+                    expandedStepId === step.id
+                      ? 'expand_less'
+                      : 'expand_more'
+                  }}
+                </mat-icon>
+              </div>
+
+              <div
+                class="attachments-list"
+                *ngIf="expandedStepId === step.id"
+              >
+                <div *ngIf="filesLoading[step.id]" class="loading-state">
+                  در حال بارگذاری...
+                </div>
+
+                <div
+                  *ngIf="
+                    !filesLoading[step.id] &&
+                    (!instanceFiles[step.id] ||
+                      instanceFiles[step.id]?.length === 0)
+                  "
+                  class="no-files"
+                >
+                  فایلی در این مرحله ثبت نشده است.
+                </div>
+
+                <div
+                  *ngFor="let file of instanceFiles[step.id]"
+                  class="file-item-display"
+                >
+                  <div class="file-info">
+                    <mat-icon>description</mat-icon>
+                    <span class="file-name">
+                      {{ file.fileOriginalName }}
+                    </span>
+                  </div>
+
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="downloadFile(file.filePath, file.fileOriginalName)"
+                    title="دریافت"
+                  >
+                    <mat-icon>cloud_download</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-actions" *ngIf="last">
+              <button
+                *ngIf="
+                  auth.hasPermissionContains(
+                    'GetBehaviorInspectionInstanceTargets'
+                  )
+                "
+                class="action-btn terminals"
+                (click)="viewTargetList($event, group)"
+              >
+                <mat-icon>dvr</mat-icon>
+                بررسی
+              </button>
+
+              <button
+                *ngIf="
+                  group.lastStatus !== 3 &&
+                  group.canRefer &&
+                  (
+                    auth.hasPermissionContains(
+                      'ReferBehaviorInspectionWorkflow'
+                    ) ||
+                    auth.hasPermissionContains(
+                      'AutoReferBehaviorInspectionWorkflow'
+                    )
+                  )
+                "
+                class="action-btn refer"
+                (click)="$event.stopPropagation(); openReferModal(group)"
+              >
+                <mat-icon>reply</mat-icon>
+                ارجاع
+              </button>
+
+              <button
+                *ngIf="
+                    group.canUserCloseCorrelation == true                  
+                   &&
+                   group.lastStatus != 3
+                   &&
+                  group.isOwner == true &&
+                  auth.hasPermissionContains(
+                    'CloseBehaviorInspectionWorkflow'
+                  )
+                "
+                class="action-btn close"
+                (click)="$event.stopPropagation(); closeInstance(group)"
+              >
+                <mat-icon>check_circle</mat-icon>
+                اتمام
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="groupedInstances.length === 0 && !loading">
+    <mat-icon>search_off</mat-icon>
+    <h3>نتیجه‌ای یافت نشد</h3>
+    <p>
+      با فیلترهای اعمال شده، موردی پیدا نشد. می‌توانید فیلترها را تغییر دهید.
+    </p>
+    <button class="btn-clear-empty" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      پاک کردن فیلترها
+    </button>
+  </div>
+</div> -->
+
+
+<div class="slug" [routerLink]="['/behavior-inspection/list']">
+  <mat-icon>chevron_right</mat-icon>
+  <label>بازگشت</label>
+</div>
+
+<div class="instance-container">
+  <div class="filter-bar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchTrackCode"
+        (input)="applyFilters()"
+        placeholder="جستجو بر اساس کد رهگیری یا کد مرحله..."
+        class="search-input"
+      />
+      <button
+        *ngIf="searchTrackCode"
+        class="clear-search-btn"
+        (click)="searchTrackCode = ''; applyFilters()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="filter-controls">
+      <div class="status-filters">
+        <button
+          class="filter-chip"
+          [class.active]="statusFilter === 'all'"
+          (click)="statusFilter = 'all'; applyFilters()"
+        >
+          <mat-icon>format_list_bulleted</mat-icon>
+          همه
+          <span class="count-badge">{{ allGroupedInstances.length }}</span>
+        </button>
+
+        <button
+          class="filter-chip pending"
+          [class.active]="statusFilter === 'assigned'"
+          (click)="statusFilter = 'assigned'; applyFilters()"
+        >
+          <mat-icon>hourglass_empty</mat-icon>
+          در انتظار بررسی
+        </button>
+
+        <button
+          class="filter-chip closed"
+          [class.active]="statusFilter === 'closed'"
+          (click)="statusFilter = 'closed'; applyFilters()"
+        >
+          <mat-icon>check_circle</mat-icon>
+          به اتمام رسیده
+        </button>
+      </div>
+
+      <div class="assignee-filter">
+        <mat-icon class="assignee-filter-icon">person_search</mat-icon>
+
+        <select
+          class="assignee-select"
+          name="assigneeFilter"
+          [(ngModel)]="assigneeFilter"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="mine">منتظر بررسی من</option>
+          <option value="others">منتظر بررسی سایر کاربران</option>
+        </select>
+      </div>
+
+      <div class="sort-controls">
+        <button class="sort-btn" (click)="toggleDateSort()">
+          <mat-icon>sort</mat-icon>
+          <span>مرتب‌سازی:</span>
+          <span class="sort-direction">
+            {{ dateSort === 'newest' ? 'جدیدترین' : 'قدیمی‌ترین' }}
+          </span>
+          <mat-icon class="sort-arrow">
+            {{ dateSort === 'newest' ? 'arrow_downward' : 'arrow_upward' }}
+          </mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="active-filters"
+      *ngIf="searchTrackCode || statusFilter !== 'all' || assigneeFilter === 'others'"
+    >
+      <div class="filter-tags">
+        <span class="results-count">
+          <mat-icon>filter_alt</mat-icon>
+          {{ groupedInstances.length }} نتیجه یافت شد
+        </span>
+
+        <span *ngIf="searchTrackCode" class="filter-tag">
+          <mat-icon>tag</mat-icon>
+          جستجو: {{ searchTrackCode }}
+          <button (click)="searchTrackCode = ''; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+
+        <span *ngIf="statusFilter !== 'all'" class="filter-tag">
+          <mat-icon>label</mat-icon>
+          وضعیت:
+          {{
+            getStatusText(
+              statusFilter === 'pending'
+                ? 0
+                : statusFilter === 'assigned'
+                ? 1
+                : statusFilter === 'referred'
+                ? 2
+                : 3
+            )
+          }}
+          <button (click)="statusFilter = 'all'; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+
+        <span *ngIf="assigneeFilter === 'others'" class="filter-tag">
+          <mat-icon>person</mat-icon>
+          {{ getSelectedAssigneeLabel() }}
+          <button (click)="assigneeFilter = 'mine'; applyFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      </div>
+
+      <button class="clear-all-btn" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        پاک کردن همه فیلترها
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngFor="let group of groupedInstances"
+    class="instance-card"
+    [class.expanded]="expandedCorrelationId === group.correlationId"
+  >
+    <div
+      class="card-header-main"
+      (click)="toggleInstance(group.correlationId)"
+    >
+      <div class="header-left">
+        <div class="track-code-container">
+          <mat-icon class="tracking-icon">tag</mat-icon>
+          <span class="track-code">
+            کد رهگیری: {{ group.correlationId }}
+          </span>
+        </div>
+
+        <div
+          class="instance-title"
+          (click)="viewTargetList($event, group)"
+        >
+          {{ group.title }}
+          <mat-icon class="redirect-icon">open_in_new</mat-icon>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="meta-wrapper">
+          <div
+            class="status-badge"
+            [ngClass]="getStatusClass(group.lastStatus)"
+          >
+            <mat-icon>radio_button_checked</mat-icon>
+            {{ group.lastStatusTitle }}
+          </div>
+
+          <div class="user-info" *ngIf="group.lastStatus !== 3">
+            <mat-icon>person_outline</mat-icon>
+            <div class="user-info-text">
+              <small>منتظر بررسی</small>
+              <strong>
+                {{ getFullName(group.assigendToFirstname, group.assigendToLastname) }}
+              </strong>
+              <small
+                *ngIf="group.prevUserFullname"
+                class="prev-user-note"
+                [title]="'این ارجاع در ابتدا به ' + group.prevUserFullname + ' داده شده بود'"
+              >
+                جایگزین {{ group.prevUserFullname }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="terminal-badge"
+          (click)="viewTargetList($event, group)"
+        >
+          <mat-icon>dvr</mat-icon>
+          {{ group.targetCount }} مورد
+        </div>
+
+        <mat-icon class="expand-arrow">
+          {{
+            expandedCorrelationId === group.correlationId
+              ? 'keyboard_arrow_up'
+              : 'keyboard_arrow_down'
+          }}
+        </mat-icon>
+      </div>
+    </div>
+
+    <div
+      class="card-content"
+      *ngIf="
+        expandedCorrelationId === group.correlationId ||
+        expandSearchedCorrelation(group)
+      "
+    >
+      <div class="timeline-container">
+        <div
+          class="timeline-item"
+          *ngFor="let step of group.history"
+          [class.highlighted-step]="isStepHighlighted(step)"
+        >
+          <div
+            class="timeline-marker"
+            [class.active]="isLastStep(group, step)"
+            [class.highlighted]="isStepHighlighted(step)"
+          ></div>
+
+          <div
+            class="timeline-content"
+            [class.last-step]="isLastStep(group, step)"
+            [class.highlighted-content]="isStepHighlighted(step)"
+          >
+            <div class="step-header">
+              <div class="step-meta">
+                <span class="step-user">
+                  از:
+                  <b>
+                    {{
+                      getFullName(step.assignedFromFirstname, step.assignedFromLastname) || 'شروع فرآیند'
+                    }}
+                  </b>
+                  <mat-icon>arrow_back</mat-icon>
+                  به:
+                  <b>
+                    {{ getFullName(step.assigendToFirstname, step.assigendToLastname) }}
+                  </b>
+                  <span
+                    *ngIf="step.prevUserFullname"
+                    class="prev-user-note"
+                    [title]="'این ارجاع در ابتدا به ' + step.prevUserFullname + ' داده شده بود'"
+                  >
+                    <mat-icon>swap_horiz</mat-icon>
+                    جایگزین {{ step.prevUserFullname }}
+                  </span>
+                </span>
+
+                <span class="step-date">
+                  <mat-icon>schedule</mat-icon>
+                  <span dir="ltr">{{ step.stepDate }}</span>
+                </span>
+              </div>
+
+              <span
+                class="step-track"
+                [class.highlighted-track]="isStepHighlighted(step)"
+              >
+                مرحله: {{ step.trackCode }}
+                <mat-icon
+                  *ngIf="isStepHighlighted(step)"
+                  class="search-match-icon"
+                >
+                  search
+                </mat-icon>
+              </span>
+            </div>
+
+            <div class="refer-desc-box">
+              <div class="desc-header">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <strong>توضیحات ارجاع دهنده:</strong>
+              </div>
+
+              <p>{{ step.referDescription }}</p>
+            </div>
+
+            <div class="step-attachments-container">
+              <div
+                class="section-title-collapsible"
+                (click)="toggleStepFiles(step.id)"
+              >
+                <div class="title-left">
+                  <mat-icon class="attach-icon">attach_file</mat-icon>
+                  <span>مشاهده فایل‌های ضمیمه شده</span>
+                  <span
+                    class="file-count"
+                    *ngIf="instanceFiles[step.id]?.length"
+                  >
+                    ({{ instanceFiles[step.id].length }})
+                  </span>
+                </div>
+
+                <mat-icon class="toggle-icon">
+                  {{
+                    expandedStepId === step.id
+                      ? 'expand_less'
+                      : 'expand_more'
+                  }}
+                </mat-icon>
+              </div>
+
+              <div
+                class="attachments-list"
+                *ngIf="expandedStepId === step.id"
+              >
+                <div *ngIf="filesLoading[step.id]" class="loading-state">
+                  در حال بارگذاری...
+                </div>
+
+                <div
+                  *ngIf="
+                    !filesLoading[step.id] &&
+                    (!instanceFiles[step.id] ||
+                      instanceFiles[step.id]?.length === 0)
+                  "
+                  class="no-files"
+                >
+                  فایلی در این مرحله ثبت نشده است.
+                </div>
+
+                <div
+                  *ngFor="let file of instanceFiles[step.id]"
+                  class="file-item-display"
+                >
+                  <div class="file-info">
+                    <mat-icon>description</mat-icon>
+                    <span class="file-name">
+                      {{ file.fileOriginalName }}
+                    </span>
+                  </div>
+
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="downloadFile(file.filePath, file.fileOriginalName)"
+                    title="دریافت"
+                  >
+                    <mat-icon>cloud_download</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-actions" *ngIf="isLastStep(group, step)">
+              <button
+                *ngIf="
+                  auth.hasPermissionContains(
+                    'GetBehaviorInspectionInstanceTargets'
+                  )
+                "
+                class="action-btn terminals"
+                (click)="viewTargetList($event, group)"
+              >
+                <mat-icon>dvr</mat-icon>
+                بررسی
+              </button>
+
+              <button
+                *ngIf="
+                  group.lastStatus !== 3 &&
+                  group.canRefer &&
+                  (
+                    auth.hasPermissionContains(
+                      'ReferBehaviorInspectionWorkflow'
+                    ) ||
+                    auth.hasPermissionContains(
+                      'AutoReferBehaviorInspectionWorkflow'
+                    )
+                  )
+                "
+                class="action-btn refer"
+                (click)="$event.stopPropagation(); openReferModal(group)"
+              >
+                <mat-icon>reply</mat-icon>
+                ارجاع
+              </button>
+
+              <button
+                *ngIf="
+                  group.canUserCloseCorrelation == true &&
+                  group.lastStatus != 3 &&
+                  group.isOwner == true &&
+                  auth.hasPermissionContains(
+                    'CloseBehaviorInspectionWorkflow'
+                  )
+                "
+                class="action-btn close"
+                (click)="$event.stopPropagation(); closeInstance(group)"
+              >
+                <mat-icon>check_circle</mat-icon>
+                اتمام
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="groupedInstances.length === 0 && !loading">
+    <mat-icon>search_off</mat-icon>
+    <h3>نتیجه‌ای یافت نشد</h3>
+    <p>
+      با فیلترهای اعمال شده، موردی پیدا نشد. می‌توانید فیلترها را تغییر دهید.
+    </p>
+    <button class="btn-clear-empty" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      پاک کردن فیلترها
+    </button>
+  </div>
+</div>

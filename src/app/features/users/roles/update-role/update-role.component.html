@@ -1,0 +1,122 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>ویرایش نقش</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="updateRole()" [formGroup]="updateRoleForm">
+      <div class="row">
+
+        <div class="col-md-4 col-sm-12">
+          <label class="custom-label">نام نقش</label>
+          <input formControlName="name" class="textbox" type="text" placeholder="نام نقش را وارد کنید" />
+          <div *ngIf="updateRoleForm.get('name')?.invalid && (updateRoleForm.get('name')?.dirty || updateRoleForm.get('name')?.touched)" class="text-danger">
+            <span *ngIf="updateRoleForm.get('name')?.errors?.['required']">نام نقش الزامی هست.</span>
+          </div>
+        </div>
+
+        <div class="col-md-8 col-sm-12">
+          <label class="custom-label">توضیحات نقش</label>
+          <input formControlName="description" class="textbox" type="text" placeholder="توضیحات نقش را وارد کنید" />
+          <div *ngIf="updateRoleForm.get('description')?.invalid && (updateRoleForm.get('description')?.dirty || updateRoleForm.get('description')?.touched)" class="text-danger">
+            <span *ngIf="updateRoleForm.get('description')?.errors?.['required']">توضیحات نقش الزامی هست.</span>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-4">
+          <label class="custom-label">سطوح دسترسی</label>
+
+          <div class="search-container mb-3">
+            <div class="search-input-wrapper">
+              <mat-icon class="search-icon">search</mat-icon>
+              <input
+                type="text"
+                class="search-input"
+                placeholder="جستجوی دسترسی..."
+                [(ngModel)]="searchTerm"
+                [ngModelOptions]="{standalone: true}"
+                (input)="onSearchPermissions()"
+              />
+              <button
+                *ngIf="searchTerm"
+                class="clear-search-btn"
+                type="button"
+                (click)="clearSearch()">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="permission-tree">
+            <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: permissionsTree }"></ng-container>
+
+            <div *ngIf="hasNoVisibleNodes()" class="no-results mt-3">
+              <mat-icon>search_off</mat-icon>
+              <p>هیچ دسترسی با این نام یافت نشد</p>
+            </div>
+
+            <div *ngIf="selectedPermissionIds.length === 0" class="text-danger mt-2">
+              <span>انتخاب حداقل یک سطح دسترسی الزامی می‌باشد.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-4">
+          <button class="btn-custom btn-custom-success" type="submit"
+                  [disabled]="updateRoleForm.invalid || selectedPermissionIds.length === 0">
+            به‌روزرسانی نقش
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<ng-template #treeTemplate let-nodes>
+  <ul class="tree-list">
+    <ng-container *ngFor="let node of nodes">
+      <li *ngIf="node.visible" class="tree-item">
+
+        <div class="tree-row"
+             [class.checked]="node.checked"
+             [class.indeterminate]="node.indeterminate">
+
+          <span class="toggle-btn"
+                *ngIf="node.children.length > 0"
+                (click)="toggleExpand(node, $event)">
+            <mat-icon>{{ node.expanded ? 'expand_more' : 'chevron_left' }}</mat-icon>
+          </span>
+          <span class="toggle-placeholder" *ngIf="node.children.length === 0"></span>
+
+          <label class="checkbox-wrapper" (click)="$event.stopPropagation()">
+            <input type="checkbox"
+                   [checked]="node.checked"
+                   [indeterminate]="node.indeterminate"
+                   (change)="node.children.length > 0
+                              ? onParentCheckboxChange(node, $event)
+                              : onChildCheckboxChange(node, $event)" />
+            <span class="custom-checkbox">
+              <mat-icon *ngIf="node.checked && !node.indeterminate">check</mat-icon>
+              <mat-icon *ngIf="node.indeterminate">remove</mat-icon>
+            </span>
+          </label>
+
+          <span class="item-label"
+                (click)="node.children.length > 0
+                        ? onParentLabelClick(node, $event)
+                        : onChildCheckboxChange(node, $event)">
+            {{ node.name }}
+          </span>
+
+        </div>
+
+        <ng-container *ngIf="node.children.length > 0 && node.expanded">
+          <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: node.children }"></ng-container>
+        </ng-container>
+
+      </li>
+    </ng-container>
+  </ul>
+</ng-template>

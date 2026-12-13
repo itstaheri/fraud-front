@@ -1,0 +1,373 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>افزودن به لیست نظارت</label>
+</div>
+
+<div class="registration-tabs mb-4">
+
+  <button 
+    type="button"
+    class="tab-button"
+    [class.active]="!isBatchUpload"
+    (click)="toggleBatchUpload(false)">
+
+    <mat-icon>person_add</mat-icon>
+    ثبت تکی
+  </button>
+
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="isBatchUpload"
+    (click)="toggleBatchUpload(true)">
+
+    <mat-icon>group_add</mat-icon>
+    ثبت گروهی
+  </button>
+
+</div>
+
+<div
+  *ngIf="loadingConfig"
+  class="text-center p-4">
+
+  <div class="spinner-border text-primary"></div>
+
+  <div class="mt-2 text-muted">
+    در حال دریافت تنظیمات...
+  </div>
+</div>
+
+<div
+  class="custom-form"
+  *ngIf="!isBatchUpload && !loadingConfig">
+
+  <div class="form-group">
+
+    <form
+      (ngSubmit)="addWatchlist()"
+      [formGroup]="addWatchlistForm">
+
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            نوع لیست
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-multi-select-dropdown
+            [options]="listTypes"
+            [formControl]="listTypeControl"
+            placeholder="انتخاب کنید"
+            [searchable]="true"
+            [showSelectAll]="false"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            خصوصیت
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-multi-select-dropdown
+            [options]="propertyNames"
+            [formControl]="propertyNameControl"
+            placeholder="انتخاب کنید"
+            [searchable]="true"
+            [showSelectAll]="false"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            مقدار
+            <span class="text-danger">*</span>
+          </label>
+
+          <input
+            formControlName="propertyValue"
+            class="textbox"
+            type="text"
+            maxlength="200"
+            placeholder="مقدار مورد نظر" />
+
+          <div
+            *ngIf="
+              propertyValueControl.invalid &&
+              (propertyValueControl.dirty ||
+               propertyValueControl.touched)
+            "
+            class="text-danger mt-1">
+
+            <span
+              *ngIf="
+                propertyValueControl.errors?.['required']
+              ">
+              وارد کردن مقدار الزامی است.
+            </span>
+
+            <span
+              *ngIf="
+                propertyValueControl.errors?.['maxlength']
+              ">
+              حداکثر 200 کاراکتر مجاز است.
+            </span>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            متقاضی
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-multi-select-dropdown
+            [options]="applicants"
+            [formControl]="blackListApplicantPkControl"
+            placeholder="انتخاب کنید"
+            [searchable]="true"
+            [showSelectAll]="false"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+      </div>
+
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            شماره نامه/تیکت/مستند
+            <span class="text-danger">*</span>
+          </label>
+
+          <input
+            formControlName="requestNo"
+            class="textbox"
+            type="text"
+            placeholder="شماره را وارد کنید" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            علت
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-multi-select-dropdown
+            [options]="reasons"
+            [formControl]="blackListReasonPkControl"
+            placeholder="انتخاب کنید"
+            [searchable]="true"
+            [showSelectAll]="false"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            تاریخ اعلام متقاضی
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-persian-datetime-picker
+            [formControl]="applicantDeclarationDateControl"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            نوع اعمال
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-multi-select-dropdown
+            [options]="permanentTypes"
+            [formControl]="isPermanentControl"
+            placeholder="انتخاب کنید"
+            [searchable]="false"
+            [showSelectAll]="false"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+      </div>
+
+      <div
+        class="row"
+        *ngIf="showDateFields">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            اعمال از تاریخ
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-persian-datetime-picker
+            [formControl]="fromDateControl"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">
+            اعمال تا تاریخ
+            <span class="text-danger">*</span>
+          </label>
+
+          <app-persian-datetime-picker
+            [formControl]="toDateControl"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ">
+          </app-persian-datetime-picker>
+        </div>
+
+      </div>
+
+      <div class="row">
+
+        <div class="col-md-12 col-sm-12">
+          <label class="custom-label">
+            توضیحات
+          </label>
+
+          <textarea
+            formControlName="comment"
+            class="textbox"
+            rows="4"
+            placeholder="توضیحات خود را وارد کنید">
+          </textarea>
+        </div>
+
+      </div>
+
+      <div class="row mt-4">
+
+        <div class="col-md-12 action-buttons">
+
+          <button style="margin: 5px;"
+            class="btn-custom btn-custom-primary"
+            type="submit"
+            [disabled]="addWatchlistForm.invalid || submitting">
+
+            <mat-icon>
+              {{ submitting ? 'hourglass_top' : 'save' }}
+            </mat-icon>
+
+            {{ submitting ? 'در حال ثبت...' : 'ثبت' }}
+          </button>
+
+
+          <button style="margin: 5px;"
+            type="button"
+            class="btn-custom btn-custom-secondary"
+            (click)="backToList()">
+
+            <mat-icon>arrow_back</mat-icon>
+            بازگشت
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<div
+  class="custom-form mb-4"
+  *ngIf="isBatchUpload">
+
+  <div class="import-container">
+
+    <form
+      [formGroup]="batchUploadForm"
+      (ngSubmit)="importBatch()">
+
+      <div class="file-upload-wrapper">
+
+        <input
+          type="file"
+          id="fileUpload"
+          class="file-upload-input"
+          (change)="handleFileInput($event)"
+          accept=".csv,.xlsx,.xls" />
+
+        <label
+          for="fileUpload"
+          class="file-upload-label">
+
+          <mat-icon class="file-icon">
+            cloud_upload
+          </mat-icon>
+
+          <div class="file-upload-text">
+            فایل را
+            <span>انتخاب</span>
+            کنید
+          </div>
+
+             <small class="d-block text-muted mt-1">
+            فرمت مورد پذیرش:  Excel
+            <span *ngIf="maxExcelRows">
+              (حداکثر {{ maxExcelRows }} ردیف)
+            </span>
+          </small>
+  
+    
+          <button type="button" class="sample-download-button mt-3" (click)="downloadSample($event)">
+                       دانلود فایل نمونه
+
+          </button>
+          <div
+            *ngIf="selectedFileName"
+            class="mt-3">
+
+            <span class="text-success fw-bold">
+
+              <mat-icon
+                style="
+                  vertical-align: middle;
+                  font-size: 18px;
+                ">
+                check_circle
+              </mat-icon>
+
+              {{ selectedFileName }}
+
+            </span>
+          </div>
+
+        </label>
+
+      </div>
+
+      <button
+        type="submit"
+        class="btn-custom btn-custom-primary w-100 mt-3"
+        [disabled]="batchUploadForm.invalid || batchSubmitting">
+
+        <mat-icon>
+          {{ batchSubmitting ? 'hourglass_top' : 'save_alt' }}
+        </mat-icon>
+
+        {{
+          batchSubmitting
+            ? 'در حال پردازش...'
+            : 'شروع عملیات ورود اطلاعات'
+        }}
+      </button>
+
+    </form>
+
+  </div>
+</div>

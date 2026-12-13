@@ -1,0 +1,137 @@
+ <div class="action-dialog-container" dir="rtl">
+      <div class="dialog-header">
+        <div class="header-title">
+          <mat-icon>task_alt</mat-icon>
+          <h3>ثبت اقدام</h3>
+        </div>
+      </div>
+
+      <form [formGroup]="actionForm" (ngSubmit)="submit()">
+        <div class="dialog-body">
+          <div class="target-info">
+            <mat-icon>place</mat-icon>
+            <span>
+              {{ data.featureArgumentTypeName }}:
+              <strong>{{ data.targetValue }}</strong>
+            </span>
+          </div>
+
+          <div class="form-grid">
+            
+            <!-- نتیجه بررسی (multiple) -->
+            <div class="form-field" style="max-width: 213px;" *ngIf="data.hasInspectionResult">
+              <label>نتیجه بررسی</label>
+              <app-multi-select-dropdown
+                [options]="lookupInspectionResults"
+                [formControl]="inspectionResultCtrl"
+                placeholder="انتخاب کنید"
+                [searchable]="true"
+                [showSelectAll]="false"
+                [mode]="'multiple'">
+              </app-multi-select-dropdown>
+              <div class="text-danger mt-1"
+                   *ngIf="inspectionResultCtrl.invalid && (inspectionResultCtrl.dirty || inspectionResultCtrl.touched)">
+                <small>انتخاب نتیجه بررسی الزامی است.</small>
+              </div>
+            </div>
+
+            <!-- نتیجه رسیدگی (single) -->
+            <div class="form-field" style="max-width: 213px;" *ngIf="data.hasHandlingResult">
+              <label>نتیجه رسیدگی</label>
+              <app-multi-select-dropdown
+                [options]="lookupHandlingResults"
+                [formControl]="handlingResultCtrl"
+                placeholder="انتخاب کنید"
+                [searchable]="true"
+                [showSelectAll]="false"
+                [mode]="'single'">
+              </app-multi-select-dropdown>
+              <div class="text-danger mt-1"
+                   *ngIf="handlingResultCtrl.invalid && (handlingResultCtrl.dirty || handlingResultCtrl.touched)">
+                <small>انتخاب نتیجه رسیدگی الزامی است.</small>
+              </div>
+            </div>
+
+            <!-- نوع تخلف (multiple)
+            <div class="form-field" style="max-width: 213px;" *ngIf="data.hasViolationType">
+              <label>نوع تخلف</label>
+              <app-multi-select-dropdown
+                [options]="lookupViolationTypes"
+                [formControl]="violationTypeCtrl"
+                placeholder="انتخاب کنید"
+                [searchable]="true"
+                [showSelectAll]="false"
+                [mode]="'multiple'">
+              </app-multi-select-dropdown>
+              <div class="text-danger mt-1"
+                   *ngIf="violationTypeCtrl.invalid && (violationTypeCtrl.dirty || violationTypeCtrl.touched)">
+                <small>انتخاب نوع تخلف الزامی است.</small>
+              </div>
+            </div> -->
+
+            <!-- اقدام و دامنه (single) -->
+            <div class="form-field" style="max-width: 213px;" *ngIf="data.hasActionAndScope">
+              <label>اقدام و دامنه/زیرگزینه</label>
+              <app-multi-select-dropdown
+                [options]="lookupActionAndScopes"
+                [formControl]="actionAndScopeCtrl"
+                placeholder="انتخاب کنید"
+                [searchable]="true"
+                [showSelectAll]="false"
+                [mode]="'single'">
+              </app-multi-select-dropdown>
+              <div class="text-danger mt-1"
+                   *ngIf="actionAndScopeCtrl.invalid && (actionAndScopeCtrl.dirty || actionAndScopeCtrl.touched)">
+                <small>انتخاب اقدام الزامی است.</small>
+              </div>
+            </div>
+
+            <!-- تصمیم نهایی (single) -->
+            <div class="form-field  full-width" style="max-width: 213px;" *ngIf="data.hasManagerDecision">
+              <label>تصمیم نهایی</label>
+              <app-multi-select-dropdown
+                [options]="lookupManagerDecisions"
+                [formControl]="managerDecisionCtrl"
+                placeholder="انتخاب کنید"
+                [searchable]="true"
+                [showSelectAll]="false"
+                [mode]="'single'">
+              </app-multi-select-dropdown>
+              <div class="text-danger mt-1"
+                   *ngIf="managerDecisionCtrl.invalid && (managerDecisionCtrl.dirty || managerDecisionCtrl.touched)">
+                <small>انتخاب تصمیم نهایی الزامی است.</small>
+              </div>
+            </div>
+
+            <!-- توضیحات -->
+            <div class="form-field full-width" >
+              <label>توضیحات</label>
+              <textarea
+                formControlName="description"
+                rows="4"
+                maxlength="500"
+                placeholder="توضیحات خود را وارد کنید..."
+                class="form-textarea">
+              </textarea>
+              <div class="char-counter">
+                <span [class.warning]="(descriptionCtrl.value?.length || 0) > 450">
+                  {{ descriptionCtrl.value?.length || 0 }}/500
+                </span>
+              </div>
+              <div class="text-danger mt-1"
+                   *ngIf="descriptionCtrl.invalid && (descriptionCtrl.dirty || descriptionCtrl.touched)">
+                <small>توضیحات الزامی است.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button type="button" class="btn-cancel" (click)="close()">انصراف</button>
+          <button type="submit" class="btn-submit" [disabled]="actionForm.invalid">
+            <mat-icon>save</mat-icon>
+            <span>ثبت اقدام</span>
+          </button>
+        </div>
+      </form>
+    </div>

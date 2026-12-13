@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.search-container {
+  position: relative;
+  width: 16rem;
+
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    padding-left: 40px;
+    background-color: #f3f4f6;
+    border: none;
+    border-radius: 6px;
+    min-height: 36px;
+    
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+  }
+}
+
+.tree-container {
+  min-height: 300px;
+  
+  .custom-tree {
+    .tree-node {
+      margin-bottom: 8px;
+      
+      .node-item {
+        display: flex;
+        align-items: center;
+        padding: 4px 8px;
+        cursor: pointer;
+        
+        &:hover {
+          background-color: #f3f4f6;
+          border-radius: 4px;
+        }
+      }
+      
+      .tree-children {
+        margin-right: 20px;
+        margin-top: 4px;
+        
+        .child-node {
+          border-right: 2px solid #e5e7eb;
+        }
+      }
+    }
+  }
+}
+
+.footer-actions {
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+    
+    .btn-primary {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      
+      &:hover {
+        background-color: #0056b3;
+      }
+    }
+    
+    .btn-outline {
+      background-color: transparent;
+      color: #007bff;
+      border: 1px solid #007bff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      
+      &:hover {
+        background-color: #f8f9fa;
+      }
+    }
+  }
+}
+
+// استایل‌های ریسپانسیو
+@media (max-width: 768px) {
+  .px-12 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .footer-actions {
+    flex-direction: column;
+    gap: 16px;
+    
+    .action-buttons {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+}

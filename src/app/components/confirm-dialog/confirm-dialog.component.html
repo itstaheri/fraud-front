@@ -1,0 +1,22 @@
+<div class="confirm-dialog-wrapper">
+      <div class="confirm-header-{{getConfirmTypeText()}}">
+        <mat-icon class="warning-icon">report_problem</mat-icon>
+        <span class="header-text">{{data.title}}</span>
+      </div>
+      
+      <div class="confirm-body-{{getConfirmTypeText()}}">
+        <div class="info-box">
+          <p class="message-text">{{ data.message }}</p>
+          <div class="detail-row">
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm-footer">
+        <button type="button" class="btn-cancel" [disabled]="loading" (click)="onCancel()">انصراف</button>
+        <button type="button" class="btn-confirm-delete" [disabled]="loading" (click)="confirm()">
+          <span *ngIf="!loading">تایید</span>
+          <div *ngIf="loading" class="spinner-small"></div>
+        </button>
+      </div>
+    </div>

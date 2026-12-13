@@ -1,0 +1,25 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>لیست کاربران</label>
+</div>
+ <div class="header-actions mb-4 text-left" *ngIf="auth.hasPermissionContains('AddUser')">
+        <button class="btn-custom btn-custom-primary" [routerLink]="['/user/add']">
+            <mat-icon>add</mat-icon>
+            افزودن کاربر جدید
+        </button>
+    </div>
+<div class="page-container">
+
+
+
+   <div class="table-section">
+  <app-sleek-table
+ [columns]="columns"
+ [data]="users"
+ [enableHorizontalScroll]="true"
+ (loadMore)="onLoadMore()"
+ (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">>
+</app-sleek-table>
+  </div> 
+</div>

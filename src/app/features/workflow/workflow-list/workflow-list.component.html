@@ -1,0 +1,22 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>لیست فرایندها</label>
+</div>
+
+
+
+<div class="page-container">
+  <div class="table-section">
+    <app-sleek-table 
+      [columns]="columns" 
+      [data]="workflows" 
+      [enableHorizontalScroll]="true"
+      (sortChange) ="onSortChange($event)" 
+      (rowClick)="onRowClick($event)">
+    </app-sleek-table>
+    
+    @if (loading && workflows.length === 0) {
+      <div class="text-center p-4">در حال بارگذاری...</div>
+    }
+  </div>
+</div>

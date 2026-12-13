@@ -1,0 +1,134 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>{{title}}</label> 
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12" >
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شماره پذیرنده</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="acqs"
+          [formControl]="cardAcqIDControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+          (searchChange)="onAcqsSearchChange($event)"
+          (selectionChange)="onAcqsSelect($event)"
+
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شماره پایانه</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="terminals"
+          [formControl]="terminalIDControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+          (searchChange)="onTerminalSearchChange($event)"
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12" >
+        <label class="custom-label">نوع تراکنش</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="trTypes"
+          [formControl]="transTypeCodeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">نوع پایانه</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="termTypes"
+          [formControl]="termTypeCodeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+       <div class="col-md-3 col-sm-12">
+        <label class="custom-label">صنف</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="shaparakMCCs"
+          [formControl]="parentShaparakMCCCodeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تعداد</label>
+        <input  formControlName="suspiciousCount" class="textbox" type="number">
+      </div>
+     
+      <div class="col-md-3 col-sm-12">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+
+<div>
+ <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [loading]="loading"
+    [showExportToolbar]="true"
+    [enableHorizontalScroll]="true"
+    [enableRowSelection]="true"
+      [behaviorInspectionBaseField]="'terminalID'"
+
+                [featureArgumentTypeId]="featureArgumentType"
+[flagKey]="'terminalID'"
+
+    [amlCode]="amlCode"
+    [ReportExport]="reportExport"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)"
+    (rowClick)="onRowClick($event)">
+  </app-sleek-table>
+</div>

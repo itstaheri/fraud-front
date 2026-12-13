@@ -1,0 +1,55 @@
+<div class="modal-container">
+  <!-- هدر -->
+  <div class="modal-header">
+    <mat-icon>notifications_active</mat-icon>
+    <span>اعلانات سیستم</span>
+  </div>
+
+  <!-- محتوای قابل اسکرول -->
+  <div class="scrollable-content" (scroll)="onScroll($event)">
+    <!-- لودینگ اولیه -->
+    <div *ngIf="loading" style="text-align: center; padding: 40px;">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p style="margin-top: 10px; color: #666;">در حال بارگذاری...</p>
+    </div>
+
+    <!-- لیست نوتیفیکیشن‌ها -->
+    <div *ngIf="!loading">
+      <div class="notif-card" *ngFor="let notif of notifications" [class.unread]="!notif.isRead">
+        <div class="notif-header">
+          <span class="notif-title">{{notif.title}}</span>
+          <span class="notif-date">{{notif.persianCreateDateTime}}</span>
+        </div>
+        
+        <div class="notif-body">
+          <p class="notif-desc">{{notif.description}}</p>
+          <button *ngIf="!notif.isRead" (click)="readNotification(notif.id)" class="read-btn">
+            <mat-icon>done_all</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- لودینگ بیشتر -->
+      <div *ngIf="loadingMore" style="text-align: center; padding: 20px;">
+        <mat-spinner diameter="30"></mat-spinner>
+        <p style="margin-top: 5px; color: #666; font-size: 13px;">در حال بارگذاری بیشتر...</p>
+      </div>
+
+      <!-- پیام اتمام -->
+      <div *ngIf="!hasMoreData && notifications.length > 0" style="text-align: center; padding: 20px; color: #999;">
+        <span>✓ همه اعلانات نمایش داده شد</span>
+      </div>
+
+      <!-- پیام خالی -->
+      <div *ngIf="!loading && notifications.length === 0" style="text-align: center; padding: 40px; color: #999;">
+        <mat-icon style="font-size: 48px; width: 48px; height: 48px;">notifications_off</mat-icon>
+        <p>هیچ اعلانی وجود ندارد</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- فوتر -->
+  <div class="modal-footer">
+    <button (click)="onCancel()">بستن پنجره</button>
+  </div>
+</div>

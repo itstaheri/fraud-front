@@ -1,0 +1,41 @@
+<mat-toolbar class="app-header-toolbar">
+  <app-header 
+    [showToggleButton]="!isMobile"
+    [isSidebarCollapsed]="isCollapsed"
+    (menuToggle)="toggleSidebar()">
+  </app-header>
+  
+  <!-- برای دیباگ -->
+  <!-- <div style="color: red; font-size: 12px; padding: 10px;">{{ debugInfo }}</div> -->
+</mat-toolbar>
+
+<mat-sidenav-container class="app-sidenav-container"
+    [class.mobile-layout]="isMobile"
+    [class.desktop-layout]="!isMobile">
+
+  <!-- سایدبار -->
+  <mat-sidenav #sidenav 
+               [mode]="isMobile ? 'over' : 'side'" 
+               [opened]="isMobile ? sidebarOpened : !isCollapsed"
+               (closed)="onSidebarClose()"
+               position="end" 
+               class="app-sidebar-panel"
+               [style.width]="sidebarWidth">
+    <app-sidebar   style="overflow: hidden;"
+      [isCollapsed]="isCollapsed"
+      [isMobile]="isMobile"
+      (closeSidebar)="onSidebarClose()"
+      (toggleCollapse)="toggleSidebar()">
+    </app-sidebar>
+  </mat-sidenav>
+
+  <!-- محتوای اصلی -->
+  <mat-sidenav-content class="app-main-content" 
+                      [style.margin-right]="mainContentMargin"
+                      (click)="onContentClick()">
+    <div class="content-wrapper">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

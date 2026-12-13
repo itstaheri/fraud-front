@@ -1,0 +1,39 @@
+<div class="captcha-box-api">
+  
+    <div class="row" >
+        <div class="col-md-5 input-container" >
+  <input 
+    type="text" 
+    placeholder="متن را وارد کنید..."
+    [ngModel]="userInput()"
+    (ngModelChange)="userInput.set($event)"
+    class="captcha-input-api"
+    [disabled]="isLoading"
+  >
+        </div>
+        <div class="col-md-7">
+<div class="captcha-display-area input-container">
+    <div *ngIf="isLoading" class="captcha-loader">
+      در حال بارگذاری Captcha...
+    </div>
+    
+  <div *ngIf="!isLoading" class="captcha-image-container">
+    <img 
+        [src]="currentCaptchaImage" 
+        alt="Captcha Image" 
+        class="captcha-image-base64"
+    >
+  </div>
+    <button type="button" (click)="generateNewCaptcha()" title="Refresh Captcha" class="refresh-button" [disabled]="isLoading">
+      <mat-icon>refresh</mat-icon>
+      <div *ngIf="isLoading" class="spinner-border"></div>
+    </button>
+  </div>
+  
+        </div>
+        
+    </div>
+  
+
+  
+</div>

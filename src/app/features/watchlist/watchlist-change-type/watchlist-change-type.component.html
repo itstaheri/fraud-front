@@ -1,0 +1,318 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    <mat-icon>swap_horiz</mat-icon>
+    {{ title }}
+  </h5>
+
+  <button
+    type="button"
+    class="close-btn"
+    (click)="close()">
+
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="modal-body">
+
+  <form
+    *ngIf="changeListTypeForm"
+    [formGroup]="changeListTypeForm"
+    (ngSubmit)="submit()">
+
+    <!-- خصوصیت و مقدار -->
+    <div class="row">
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          خصوصیت
+        </label>
+
+        <input
+          class="textbox"
+          type="text"
+          [value]="propertyName"
+          disabled />
+      </div>
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          مقدار
+        </label>
+
+        <input
+          class="textbox"
+          type="text"
+          [value]="propertyValue"
+          disabled />
+      </div>
+
+    </div>
+
+    <!-- متقاضی و شماره مستند -->
+    <div class="row">
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          متقاضی
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-multi-select-dropdown
+          [options]="applicants"
+          [formControl]="blackListApplicantPkControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+
+        <div
+          *ngIf="
+            blackListApplicantPkControl.invalid &&
+            (
+              blackListApplicantPkControl.dirty ||
+              blackListApplicantPkControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          انتخاب متقاضی الزامی است.
+        </div>
+      </div>
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          شماره نامه/تیکت/مستند
+          <span class="text-danger">*</span>
+        </label>
+
+        <input
+          formControlName="requestNo"
+          class="textbox"
+          type="text"
+          placeholder="شماره را وارد کنید" />
+
+        <div
+          *ngIf="
+            requestNoControl.invalid &&
+            (
+              requestNoControl.dirty ||
+              requestNoControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          تکمیل این فیلد الزامی است.
+        </div>
+      </div>
+
+    </div>
+
+    <!--
+      در حالت عادی:
+      نوع اعمال + تاریخ اعلام متقاضی
+
+      در لیست سفید / تحت نظر:
+      فقط تاریخ اعلام متقاضی
+    -->
+    <div class="row">
+
+      <!-- نوع اعمال -->
+      <div
+        *ngIf="!hideApplyTypeAndDates"
+        class="col-md-6 col-sm-12">
+
+        <label class="custom-label">
+          نوع اعمال
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-multi-select-dropdown
+          [options]="permanentTypes"
+          [formControl]="isPermanentControl"
+          placeholder="انتخاب کنید"
+          [searchable]="false"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+      </div>
+
+      <!-- تاریخ اعلام متقاضی -->
+      <div
+        [ngClass]="{
+          'col-md-6 col-sm-12': !hideApplyTypeAndDates,
+          'col-md-12 col-sm-12': hideApplyTypeAndDates
+        }">
+
+        <label class="custom-label">
+          تاریخ اعلام متقاضی
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-persian-datetime-picker
+          [formControl]="applicantDeclarationDateControl"
+          [disableTime]="true"
+          placeholder="انتخاب تاریخ">
+        </app-persian-datetime-picker>
+
+        <div
+          *ngIf="
+            applicantDeclarationDateControl.invalid &&
+            (
+              applicantDeclarationDateControl.dirty ||
+              applicantDeclarationDateControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          انتخاب تاریخ اعلام متقاضی الزامی است.
+        </div>
+      </div>
+
+    </div>
+
+    <!--
+      تاریخ از / تا فقط در صورتی نمایش داده شود که:
+      - مقصد سفید یا تحت نظر نباشد
+      - نوع اعمال محدود باشد
+    -->
+    <div
+      class="row"
+      *ngIf="
+        !hideApplyTypeAndDates &&
+        showDateFields
+      ">
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          اعمال از تاریخ
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="انتخاب تاریخ">
+        </app-persian-datetime-picker>
+
+        <div
+          *ngIf="
+            fromDateControl.invalid &&
+            (
+              fromDateControl.dirty ||
+              fromDateControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          انتخاب تاریخ شروع الزامی است.
+        </div>
+      </div>
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          اعمال تا تاریخ
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="انتخاب تاریخ">
+        </app-persian-datetime-picker>
+
+        <div
+          *ngIf="
+            toDateControl.invalid &&
+            (
+              toDateControl.dirty ||
+              toDateControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          انتخاب تاریخ پایان الزامی است.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- علت و توضیحات -->
+    <div class="row">
+
+      <div class="col-md-6 col-sm-12">
+        <label class="custom-label">
+          علت
+          <span class="text-danger">*</span>
+        </label>
+
+        <app-multi-select-dropdown
+          [options]="reasons"
+          [formControl]="blackListReasonPkControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'">
+        </app-multi-select-dropdown>
+
+        <div
+          *ngIf="
+            blackListReasonPkControl.invalid &&
+            (
+              blackListReasonPkControl.dirty ||
+              blackListReasonPkControl.touched
+            )
+          "
+          class="text-danger mt-1">
+
+          انتخاب علت الزامی است.
+        </div>
+      </div>
+
+      <div class="col-md-12 col-sm-12 mt-3">
+        <label class="custom-label">
+          توضیحات
+        </label>
+
+        <textarea
+          formControlName="comment"
+          class="textbox"
+          rows="4"
+          placeholder="توضیحات خود را وارد کنید">
+        </textarea>
+      </div>
+
+    </div>
+
+    <!-- دکمه‌ها -->
+    <div class="row mt-4">
+      <div class="col-md-12 text-center">
+
+        <button
+          class="btn-custom btn-custom-primary"
+          type="submit"
+          [disabled]="changeListTypeForm.invalid || submitting">
+
+          <mat-icon>
+            {{ submitting ? 'hourglass_top' : 'check' }}
+          </mat-icon>
+
+          {{ submitting ? 'در حال ثبت...' : title }}
+        </button>
+
+        <button
+          class="btn-custom btn-custom-secondary"
+          type="button"
+          (click)="close()"
+          [disabled]="submitting">
+
+          <mat-icon>close</mat-icon>
+          انصراف
+        </button>
+
+      </div>
+    </div>
+
+  </form>
+</div>

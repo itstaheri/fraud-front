@@ -1,0 +1,188 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>ثبت پرونده دستی</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="addCaseManual()" [formGroup]="addCaseForm">
+      <div class="row">
+
+        <!-- موضوع -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">موضوع</label>
+          <input formControlName="subject" class="textbox" type="text" maxlength="300"
+                 placeholder="موضوع را وارد کنید" />
+          <div *ngIf="addCaseForm.get('subject')?.invalid && (addCaseForm.get('subject')?.dirty || addCaseForm.get('subject')?.touched)"
+               class="text-danger">
+            <span *ngIf="addCaseForm.get('subject')?.errors?.['required']">موضوع الزامی هست.</span>
+            <span *ngIf="addCaseForm.get('subject')?.errors?.['maxlength']">موضوع نمی‌تواند بیشتر از 300 کاراکتر باشد.</span>
+          </div>
+        </div>
+ <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع مقدار موجودیت</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="featureArgumentTypes"
+              [formControl]="featureArgumentTypeControl"
+              placeholder="نوع مقدار موجودیت را انتخاب کنید"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('featureArgumentTypeId')?.invalid && (addCaseForm.get('featureArgumentTypeId')?.dirty || addCaseForm.get('featureArgumentTypeId')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('featureArgumentTypeId')?.errors?.['required']">نوع مقدار موجودیت الزامی هست.</span>
+          </div>
+        </div>
+        <!-- مقدار موجودیت -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">مقدار موجودیت</label>
+          <input formControlName="targetValue" class="textbox" type="text" maxlength="50"
+                 placeholder="مقدار موجودیت را وارد کنید" />
+          <div *ngIf="addCaseForm.get('targetValue')?.invalid && (addCaseForm.get('targetValue')?.dirty || addCaseForm.get('targetValue')?.touched)"
+               class="text-danger">
+            <span *ngIf="addCaseForm.get('targetValue')?.errors?.['required']">مقدار الزامی هست.</span>
+            <span *ngIf="addCaseForm.get('targetValue')?.errors?.['maxlength']">مقدار نمی‌تواند بیشتر از 50 کاراکتر باشد.</span>
+          </div>
+        </div>
+
+        <!-- اولویت -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">اولویت</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="priorityOptions"
+              [formControl]="priorityControl"
+              placeholder="اولویت را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('priority')?.invalid && (addCaseForm.get('priority')?.dirty || addCaseForm.get('priority')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('priority')?.errors?.['required']">اولویت الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- دامنه-->
+          <div class="col-md-3 col-sm-12">
+          <label class="custom-label">دامنه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="caseDomains"
+              [formControl]="caseDomainControl"
+              placeholder="دامنه را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('caseDomain')?.invalid && (addCaseForm.get('caseDomain')?.dirty || addCaseForm.get('caseDomain')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('caseDomain')?.errors?.['required']">دامنه الزامی هست.</span>
+          </div>
+        </div>
+
+
+        <!-- نتیجه بررسی -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نتیجه بررسی</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="inspectionResults"
+              [formControl]="inspectionResultControl"
+              placeholder="نتیجه بررسی را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('inspectionResult')?.invalid && (addCaseForm.get('inspectionResult')?.dirty || addCaseForm.get('inspectionResult')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('inspectionResult')?.errors?.['required']">نتیجه بررسی الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- نتیجه رسیدگی -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نتیجه رسیدگی</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="handlingResults"
+              [formControl]="handlingResultControl"
+              placeholder="نتیجه رسیدگی را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('handlingResult')?.invalid && (addCaseForm.get('handlingResult')?.dirty || addCaseForm.get('handlingResult')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('handlingResult')?.errors?.['required']">نتیجه رسیدگی الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- نوع تخلف -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع تخلف</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="violationTypes"
+              [formControl]="violationTypeControl"
+              placeholder="نوع تخلف را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('violationType')?.invalid && (addCaseForm.get('violationType')?.dirty || addCaseForm.get('violationType')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('violationType')?.errors?.['required']">نوع تخلف الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- اقدام و دامنه -->
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">اقدام و دامنه/زیرگزینه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="actionAndScopes"
+              [formControl]="actionAndScopeControl"
+              placeholder="اقدام و دامنه را انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+          <div *ngIf="addCaseForm.get('actionAndScope')?.invalid && (addCaseForm.get('actionAndScope')?.dirty || addCaseForm.get('actionAndScope')?.touched)"
+               class="text-danger mt-1">
+            <span *ngIf="addCaseForm.get('actionAndScope')?.errors?.['required']">اقدام و دامنه الزامی هست.</span>
+          </div>
+        </div>
+
+        <!-- توضیحات -->
+        <div class="col-md-12 col-sm-12">
+          <label class="custom-label">توضیحات</label>
+          <textarea formControlName="description" class="textbox" rows="4" maxlength="1000"
+                    placeholder="توضیحات را وارد کنید"></textarea>
+          <div *ngIf="addCaseForm.get('description')?.invalid && (addCaseForm.get('description')?.dirty || addCaseForm.get('description')?.touched)"
+               class="text-danger">
+            <span *ngIf="addCaseForm.get('description')?.errors?.['required']">توضیحات الزامی هست.</span>
+            <span *ngIf="addCaseForm.get('description')?.errors?.['maxlength']">توضیحات نمی‌تواند بیشتر از 1000 کاراکتر باشد.</span>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-4">
+          <button class="btn-custom btn-custom-primary" type="submit"
+                  [disabled]="!addCaseForm.valid || isSubmitting">
+            {{ isSubmitting ? 'در حال ثبت...' : 'ثبت پرونده' }}
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>

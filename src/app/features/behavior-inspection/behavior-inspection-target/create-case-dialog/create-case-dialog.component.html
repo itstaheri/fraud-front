@@ -1,0 +1,119 @@
+<div class="create-case-dialog-container" dir="rtl">
+  <div class="dialog-header">
+    <div class="header-title">
+      <mat-icon>folder_open</mat-icon>
+      <h3>ایجاد پرونده</h3>
+    </div>
+  </div>
+
+  <form [formGroup]="caseForm" (ngSubmit)="submit()">
+    <div class="dialog-body">
+
+      <div class="target-info" *ngIf="data.targetValue">
+        <mat-icon>place</mat-icon>
+        <span>
+          {{ data.featureArgumentTypeName }}:
+          <strong>{{ data.targetValue }}</strong>
+        </span>
+      </div>
+
+      <div class="collapsible-section">
+
+        <div class="collapsible-header" (click)="toggleForm()">
+          <div class="collapsible-title">
+            <mat-icon>edit_note</mat-icon>
+            <span>اطلاعات پرونده</span>
+          </div>
+          <mat-icon class="toggle-icon" [class.expanded]="isFormExpanded">
+            expand_more
+          </mat-icon>
+        </div>
+
+        <div class="collapsible-body" *ngIf="isFormExpanded">
+
+          <div class="row g-3">
+
+            <!-- موضوع -->
+            <div class="col-md-6">
+              <div class="form-field">
+                <label>موضوع</label>
+                <input
+                  type="text"
+                  formControlName="subject"
+                  maxlength="300"
+                  placeholder="موضوع پرونده را وارد کنید..."
+                  class="form-input" />
+                <div class="char-counter">
+                  <span [class.warning]="(subjectCtrl.value?.length || 0) > 270">
+                    {{ subjectCtrl.value?.length || 0 }}/300
+                  </span>
+                </div>
+                <div class="text-danger mt-1"
+                     *ngIf="subjectCtrl.invalid && (subjectCtrl.dirty || subjectCtrl.touched)">
+                  <small *ngIf="subjectCtrl.errors?.['required']">موضوع الزامی است.</small>
+                  <small *ngIf="subjectCtrl.errors?.['maxlength']">موضوع نمی‌تواند بیشتر از ۳۰۰ کاراکتر باشد.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- اولویت -->
+            <div class="col-md-6">
+              <div class="form-field">
+                <label>اولویت</label>
+                <app-multi-select-dropdown
+                  [options]="priorityOptions"
+                  [formControl]="priorityCtrl"
+                  placeholder="انتخاب کنید"
+                  [searchable]="true"
+                  [showSelectAll]="false"
+                  [mode]="'single'">
+                </app-multi-select-dropdown>
+                <div class="text-danger mt-1"
+                     *ngIf="priorityCtrl.invalid && (priorityCtrl.dirty || priorityCtrl.touched)">
+                  <small>انتخاب اولویت الزامی است.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- توضیحات -->
+            <div class="col-md-12">
+              <div class="form-field">
+                <label>توضیحات</label>
+                <textarea
+                  formControlName="description"
+                  rows="4"
+                  maxlength="1000"
+                  placeholder="توضیحات خود را وارد کنید..."
+                  class="form-textarea">
+                </textarea>
+                <div class="char-counter">
+                  <span [class.warning]="(descriptionCtrl.value?.length || 0) > 900">
+                    {{ descriptionCtrl.value?.length || 0 }}/1000
+                  </span>
+                </div>
+                <div class="text-danger mt-1"
+                     *ngIf="descriptionCtrl.invalid && (descriptionCtrl.dirty || descriptionCtrl.touched)">
+                  <small *ngIf="descriptionCtrl.errors?.['required']">توضیحات الزامی است.</small>
+                  <small *ngIf="descriptionCtrl.errors?.['maxlength']">توضیحات نمی‌تواند بیشتر از ۱۰۰۰ کاراکتر باشد.</small>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+   
+
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" class="btn-cancel" (click)="close()">انصراف</button>
+      <button type="submit" class="btn-submit" [disabled]="caseForm.invalid">
+        <mat-icon>save</mat-icon>
+        <span>ایجاد پرونده</span>
+      </button>
+    </div>
+  </form>
+</div>

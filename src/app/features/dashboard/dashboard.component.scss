@@ -1,0 +1,821 @@
+// dashboard.component.scss
+
+$font-family: 'IRANSans';
+
+// ==================== پالت رنگی تم لایت ====================
+$bg-primary: #f8fafc;
+$bg-secondary: #ffffff;
+$bg-card: #ffffff;
+$bg-card-hover: #f1f5f9;
+$border-color: #e2e8f0;
+$text-primary: #1e293b;
+$text-secondary: #475569;
+$text-muted: #94a3b8;
+$gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+$gradient-2: linear-gradient(135deg, #10b981 0%, #059669 100%);
+$gradient-3: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+$gradient-4: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+$gradient-5: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1), 0 10px 10px rgba(0, 0, 0, 0.04);
+$shadow-glow: 0 0 20px rgba(99, 102, 241, 0.15);
+$shadow-card-hover: 0 10px 25px rgba(0, 0, 0, 0.12);
+
+// انیمیشن‌ها
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(99, 102, 241, 0.2); }
+  50% { border-color: rgba(99, 102, 241, 0.5); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+// ==================== استایل اصلی ====================
+:host {
+  display: block;
+  min-height: 100vh;
+  background: $bg-primary;
+  color: $text-primary;
+  direction: rtl;
+}
+
+.dashboard-container {
+  padding: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+// ==================== هدر ====================
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 24px 28px;
+  background: $bg-secondary;
+  border-radius: 20px;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-sm;
+  animation: fadeInUp 0.6s ease-out;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .header-left {
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      background: $gradient-1;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    p {
+      color: $text-secondary;
+      margin: 0;
+      font-size: 14px;
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    .date-time {
+      text-align: left;
+      background: $bg-primary;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid $border-color;
+
+      .time {
+        font-size: 24px;
+        font-weight: 700;
+        color: $text-primary;
+        display: block;
+      }
+
+      .date {
+        font-size: 12px;
+        color: $text-muted;
+      }
+    }
+
+    .status-indicator {
+      width: 14px;
+      height: 14px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+      animation: pulse 2s infinite;
+    }
+  }
+}
+
+// ==================== کارت‌های آماری ====================
+.stats-section {
+  margin-bottom: 32px;
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: $gradient-1;
+      border-radius: 4px;
+    }
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    transition: all 0.4s ease;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    transition: all 0.3s ease;
+    border-radius: 0 0 20px 20px;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    border-color: rgba(99, 102, 241, 0.3);
+    box-shadow: $shadow-card-hover;
+
+    &::before {
+      top: 0;
+      right: 0;
+    }
+
+    &::after {
+      background: $gradient-1;
+    }
+
+    .stat-icon {
+      transform: scale(1.15) rotate(-5deg);
+      box-shadow: $shadow-md;
+    }
+
+    .card-value {
+      transform: scale(1.02);
+    }
+  }
+
+  .card-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-info {
+    .card-title {
+      font-size: 13px;
+      color: $text-muted;
+      margin: 0 0 10px 0;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+    }
+
+    .card-value {
+      font-size: 38px;
+      font-weight: 900;
+      color: $text-primary;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      transition: all 0.3s ease;
+    }
+  }
+
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+
+    svg {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .card-trend {
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    width: fit-content;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(4px);
+
+    &.up {
+      color: #059669;
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    &.down {
+      color: #dc2626;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .trend-arrow {
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+}
+
+// ==================== چارت‌ها و دونات‌ها ====================
+.charts-section {
+  margin-bottom: 32px;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.chart-card {
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+
+  .chart-header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid $border-color;
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: $text-primary;
+      margin: 0;
+    }
+
+    .chart-subtitle {
+      font-size: 12px;
+      color: $text-muted;
+      margin: 5px 0 0 0;
+      font-weight: 400;
+    }
+  }
+}
+
+// دونات چارت
+.donut-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+
+  .donut-wrapper {
+    position: relative;
+    width: 170px;
+    height: 170px;
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+
+      .donut-segment {
+        transition: all 0.3s ease;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+
+        &:hover {
+          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) brightness(1.1);
+          cursor: pointer;
+        }
+      }
+    }
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      background: white;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+      .total-number {
+        font-size: 26px;
+        font-weight: 900;
+        color: $text-primary;
+        display: block;
+        line-height: 1;
+      }
+
+      .total-label {
+        font-size: 10px;
+        color: $text-muted;
+        margin-top: 3px;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .donut-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 12px;
+    background: $bg-primary;
+    border-radius: 12px;
+    width: 100%;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: $text-secondary;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.8);
+      }
+
+      .legend-color {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      .legend-label {
+        white-space: nowrap;
+        font-weight: 500;
+      }
+
+      .legend-value {
+        font-weight: 700;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+// چارت میله‌ای
+.bar-chart-container {
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 200px;
+    padding: 20px 0 30px 0;
+    border-bottom: 2px solid $border-color;
+    position: relative;
+    background: linear-gradient(to top, rgba(99, 102, 241, 0.02) 0%, transparent 100%);
+
+    // خطوط راهنما
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 1px dashed rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 100%;
+      position: relative;
+
+      .bar {
+        flex: 1;
+        border-radius: 6px 6px 0 0;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        min-height: 4px;
+        position: relative;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+        &:hover {
+          filter: brightness(1.1);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          transform: scaleY(1.05);
+          transform-origin: bottom;
+        }
+
+        .bar-tooltip {
+          position: absolute;
+          top: -28px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: $text-primary;
+          color: white;
+          padding: 3px 8px;
+          border-radius: 6px;
+          font-size: 11px;
+          font-weight: 600;
+          white-space: nowrap;
+          opacity: 0;
+          pointer-events: none;
+          transition: all 0.2s ease;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid $text-primary;
+          }
+        }
+
+        &:hover .bar-tooltip {
+          opacity: 1;
+          top: -32px;
+        }
+      }
+    }
+  }
+
+  .bar-labels {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+
+    .bar-label {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: $text-muted;
+      font-weight: 500;
+    }
+  }
+
+  .bar-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    justify-content: center;
+    padding: 10px;
+    background: $bg-primary;
+    border-radius: 10px;
+
+    .bar-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: $text-secondary;
+      font-weight: 500;
+
+      .bar-legend-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+}
+
+// ==================== بخش پایینی (گزارش‌ها) ====================
+.bottom-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.report-card {
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    box-shadow: $shadow-lg;
+  }
+
+  .report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid $border-color;
+
+    .report-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: $text-primary;
+      margin: 0;
+    }
+
+    .report-badge {
+      font-size: 11px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+
+      &.warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+      }
+
+      &.info {
+        background: rgba(59, 130, 246, 0.1);
+        color: #2563eb;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+      }
+    }
+  }
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .report-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: $bg-primary;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    animation: slideIn 0.4s ease-out;
+
+    &:hover {
+      background: white;
+      border-color: $border-color;
+      box-shadow: $shadow-sm;
+      transform: translateX(-4px);
+    }
+
+    .report-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+      &.danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+      &.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+      &.info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+      &.success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    }
+
+    .report-details {
+      flex: 1;
+
+      .report-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: $text-primary;
+        margin: 0;
+      }
+
+      .report-desc {
+        font-size: 12px;
+        color: $text-muted;
+        margin: 3px 0 0 0;
+        line-height: 1.4;
+      }
+    }
+
+    .report-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: $text-primary;
+      text-align: left;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: white;
+
+      &.high { 
+        color: #dc2626;
+        background: rgba(239, 68, 68, 0.08);
+      }
+      &.mid { 
+        color: #d97706;
+        background: rgba(245, 158, 11, 0.08);
+      }
+      &.low { 
+        color: #059669;
+        background: rgba(16, 185, 129, 0.08);
+      }
+    }
+  }
+}
+
+// ==================== ریسپانسیو ====================
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bottom-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .stat-card {
+    padding: 18px;
+
+    .card-value {
+      font-size: 30px;
+    }
+  }
+
+  .donut-chart-container {
+    .donut-wrapper {
+      width: 140px;
+      height: 140px;
+    }
+  }
+}
+
+// ==================== افکت‌های اضافه ====================
+.skeleton {
+  background: linear-gradient(90deg, $border-color 25%, #f1f5f9 50%, $border-color 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+// اسکرول‌بار سفارشی
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: $bg-primary;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $border-color;
+  border-radius: 3px;
+
+  &:hover {
+    background: $text-muted;
+  }
+}

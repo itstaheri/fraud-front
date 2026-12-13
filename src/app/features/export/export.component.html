@@ -1,0 +1,80 @@
+
+
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>لیست خروجی گزارش ها</label> 
+</div>
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12" >
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+    <div class="col-md-3 col-sm-12">
+        <label class="custom-label">وضعیت درخواست</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="statusList"
+          [formControl]="statusControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+    <div class="col-md-3 col-sm-12">
+        <label class="custom-label">نوع گزارش</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="processType"
+          [formControl]="processTypeControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+   
+      <div class="col-md-3 col-sm-12">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableHorizontalScroll]="true"
+  
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  >
+</app-sleek-table>
+
+</div>
+
+

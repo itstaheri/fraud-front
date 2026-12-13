@@ -1,0 +1,304 @@
+<div class="table-export-toolbar" *ngIf="displayedData.length > 0 && showExportToolbar">
+  <div class="toolbar-content">
+    <div class="toolbar-info">
+      <span class="record-count">
+        <mat-icon>storage</mat-icon>
+        تعداد رکوردها: {{ displayedData.length }}
+      </span>
+      <span class="selection-info" *ngIf="enableRowSelection && isAnyRowSelected">
+        ({{ selectedRowIds.length }} ردیف انتخاب شده)
+      </span>
+    </div>
+
+    <div class="toolbar-actions">
+    
+      <button *ngIf="showFinancialReportButton && auth.hasPermissionContains  ('BulkInsertFinancialData')" class="toolbar-btn btn-financial-report" (click)="onFinancialReport()"
+              [title]="'گزارش مرکز اطلاعات مالی'" [disabled]="!isAnyRowSelected">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span class="btn-text"> گزارش مرکز اطلاعات مالی</span>
+      </button>
+        <button *ngIf="ShowStandardReportingFormat && auth.hasPermissionContains('StandardReportingFormatReportRequest')" class="toolbar-btn btn-standard-report" (click)="onStandardReportingFormatRequest()"
+              [title]="'گزارش استاندارد کشف تقلب'" >
+        <mat-icon>report</mat-icon>
+        <span class="btn-text">گزارش استاندارد کشف تقلب</span>
+      </button>
+      <button *ngIf="featureArgumentTypeId != null && auth.hasPermissionContains('StartBehaviorInspectionWorkflow')" class="toolbar-btn btn-behavior-inspection-start-workflow" (click)="onBehaviorInspectionStartWorkflow()"
+              [title]="'شروع فرآیند بازرسی رفتار مشکوک'" [disabled]="!isAnyRowSelected">
+        <mat-icon>gavel</mat-icon>
+        <span class="btn-text">بازرسی رفتار مشکوک</span>
+      </button>
+      <button *ngIf="ReportExport!=null && auth.hasPermissionContains('AddReportAction')" class="toolbar-btn btn-excel" (click)="onExcelExport()"
+              [title]="'خروجی Excel'" [disabled]="exportLoading">
+        <mat-icon>assessment</mat-icon>
+        <span class="btn-text">Excel</span>
+        <span class="loading-spinner" *ngIf="exportLoading === 'excel'"></span>
+      </button>
+
+      <button class="toolbar-btn btn-print" (click)="printTable()"
+              [title]="'پرینت جدول'">
+        <mat-icon>print</mat-icon>
+        <span class="btn-text">پرینت</span>
+      </button>
+
+      <button *ngIf="ReportExport!=null && auth.hasPermissionContains('AddReportAction')" class="toolbar-btn btn-csv" (click)="onCsvExport()"
+              [title]="'خروجی CSV'" [disabled]="exportLoading">
+        <mat-icon>folder</mat-icon>
+        <span class="btn-text">CSV</span>
+        <span class="loading-spinner" *ngIf="exportLoading === 'csv'"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="table-container" [class.horizontal-scroll]="shouldEnableHorizontalScroll" #tableContainer>
+  <div class="table-scroll-wrapper" *ngIf="shouldEnableHorizontalScroll">
+    <table class="sleek-table table-bordered" #sleekTable>
+      <thead class="sleek-table__header">
+        <tr class="sleek-table__header-row">
+          <th *ngIf="enableRowSelection" class="sleek-table__header-cell selection-column" style="width: 50px;">
+            <input type="checkbox" [checked]="isAllSelected" (change)="toggleAllSelection()"
+                   [disabled]="displayedData.length === 0">
+          </th>
+          <th *ngIf="flagKey != null "class="sleek-table__header-cell selection-column">
+               <span>نشان کردن</span>
+          </th>
+          <ng-container *ngIf="authorizedColumns.length > 0 && !headerTemplate">
+     <th *ngFor="let column of authorizedColumns; let i = index"
+    class="sleek-table__header-cell"
+    [class.sortable]="column.sortable"
+    [style.width]="column.width || '150px'"
+    [style.minWidth]="column.width || '150px'"
+    [attr.dir]="getCellDirection(column)"
+    (click)="column.sortable ? sortTable(column.key) : null"
+    #headerCell>
+  <div class="header-cell-content" [attr.dir]="getCellDirection(column)">
+    <span class="header-text">{{ column.title }}</span>
+    <span *ngIf="sortField === column.key" class="sort-indicator">
+      {{ sortDirection === 'asc' ? '↑' : '↓' }}
+    </span>
+  </div>
+  <div class="resize-handle" (mousedown)="onResizeStart($event, i)" (click)="$event.stopPropagation()"></div>
+</th>
+          </ng-container>
+
+          <ng-container *ngIf="headerTemplate">
+            <ng-container *ngTemplateOutlet="headerTemplate"></ng-container>
+          </ng-container>
+        </tr>
+      </thead>
+
+      <tbody class="sleek-table__body">
+        <tr *ngIf="loading" class="table-loading">
+          <td [attr.colspan]="(authorizedColumns.length || 1) + (enableRowSelection ? 1 : 0) + (flagKey != null ? 1 : 0)">
+            <div class="table-loading__content">
+              <div class="table-loading__spinner"></div>
+              <div class="table-loading__text">در حال بارگذاری...</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="!loading && displayedData.length === 0">
+          <td [attr.colspan]="(authorizedColumns.length || 1) + (enableRowSelection ? 1 : 0) + (flagKey != null ? 1 : 0)">
+            <div class="table-empty">
+              <div class="table-empty__icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 9H21M9 15H15M7 3V5M17 3V5M6.2 21H17.8C18.9201 21 19.4802 21 19.908 20.782C20.2843 20.5903 20.5903 20.2843 20.782 19.908C21 19.4802 21 18.9201 21 17.8V8.2C21 7.0799 21 6.51984 20.782 6.09202C20.5903 5.71569 20.2843 5.40973 19.908 5.21799C19.4802 5 18.9201 5 17.8 5H6.2C5.0799 5 4.51984 5 4.09202 5.21799C3.71569 5.40973 3.40973 5.71569 3.21799 6.09202C3 6.51984 3 7.07989 3 8.2V17.8C3 18.9201 3 19.4802 3.21799 19.908C3.40973 20.2843 3.71569 20.5903 4.09202 20.782C4.51984 21 5.07989 21 6.2 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="table-empty__text">داده‌ای موجود نیست</div>
+              <div class="table-empty__subtext">هیچ رکوردی برای نمایش وجود ندارد</div>
+            </div>
+          </td>
+        </tr>
+
+       
+        <ng-container *ngIf="!rowTemplate">
+          <tr *ngFor="let item of displayedData; let i = index"
+              class="sleek-table__body-row striped"
+              [class.selected]="enableRowSelection && isRowSelected(item)">
+
+            <td *ngIf="enableRowSelection" class="sleek-table__body-cell selection-column">
+              <input type="checkbox" [checked]="isRowSelected(item)" (change)="toggleRowSelection(item)">
+            </td>
+            <td *ngIf="flagKey != null" style="text-align: center;" class="sleek-table__body-cell selection-column">
+               <mat-icon (click)="onFlag(item)">flag</mat-icon>
+            </td>
+
+            <td *ngFor="let column of authorizedColumns"
+                class="sleek-table__body-cell"
+                [class]="getCellAlignment(column)">
+
+              <div [attr.dir]="getCellDirection(column)">
+                <span *ngIf="isHtmlContent(column)"
+                      #dynamicContent
+                      [innerHTML]="renderHtml(column.html ?? '', item[column.key], item, column, i)">
+                </span>
+
+                <span *ngIf="!isHtmlContent(column) && !column.customTemplate">
+                  {{ item[column.key] }}
+                </span>
+
+                <ng-container *ngIf="column.customTemplate && !isHtmlContent(column)">
+                  <ng-container
+                    *ngTemplateOutlet="column.customTemplate; context: {
+                      $implicit: item[column.key],
+                      row: item,
+                      column: column,
+                      index: i
+                    }">
+                  </ng-container>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <ng-container *ngIf="rowTemplate">
+          <ng-container *ngFor="let item of displayedData; let i = index">
+            <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: item, index: i }"></ng-container>
+          </ng-container>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <table *ngIf="!shouldEnableHorizontalScroll" class="sleek-table table-bordered" #sleekTable>
+    <thead class="sleek-table__header">
+      <tr class="sleek-table__header-row">
+        <th *ngIf="enableRowSelection" class="sleek-table__header-cell selection-column text-center"  style="width: 70px; text-align: center;">
+          <input type="checkbox" [checked]="isAllSelected" (change)="toggleAllSelection()"
+                 [disabled]="displayedData.length === 0">
+        </th>
+          
+        <th *ngIf="flagKey != null && auth.hasPermissionContains('AddTerminalFlag')" class="sleek-table__header-cell selection-column">
+          <span>نشان کردن</span>
+        </th>
+        <ng-container *ngIf="authorizedColumns.length > 0 && !headerTemplate">
+      <th *ngFor="let column of authorizedColumns; let i = index"
+    class="sleek-table__header-cell"
+    [class.sortable]="column.sortable"
+    [style.width]="column.width || 'auto'"
+    [style.minWidth]="column.width || 'auto'"
+    [attr.dir]="getCellDirection(column)"
+    (click)="column.sortable ? sortTable(column.key) : null"
+    #headerCell>
+  <div class="header-cell-content" [attr.dir]="getCellDirection(column)">
+    <span class="header-text">{{ column.title }}</span>
+    <span *ngIf="sortField === column.key" class="sort-indicator">
+      {{ sortDirection === 'asc' ? '↑' : '↓' }}
+    </span>
+  </div>
+  <div class="resize-handle" (mousedown)="onResizeStart($event, i)" (click)="$event.stopPropagation()"></div>
+</th>
+        </ng-container>
+
+        <ng-container *ngIf="headerTemplate">
+          <ng-container *ngTemplateOutlet="headerTemplate"></ng-container>
+        </ng-container>
+      </tr>
+    </thead>
+
+    <tbody class="sleek-table__body">
+      <tr *ngIf="loading" class="table-loading">
+        <td [attr.colspan]="(authorizedColumns.length || 1) + (enableRowSelection ? 1 : 0) + (flagKey != null ? 1 : 0)">
+          <div class="table-loading__content">
+            <div class="table-loading__spinner"></div>
+            <div class="table-loading__text">در حال بارگذاری...</div>
+          </div>
+        </td>
+      </tr>
+
+      <tr *ngIf="!loading && displayedData.length === 0">
+        <td [attr.colspan]="(authorizedColumns.length || 1) + (enableRowSelection ? 1 : 0) + (flagKey != null ? 1 : 0)">
+          <div class="table-empty">
+            <div class="table-empty__icon">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 9H21M9 15H15M7 3V5M17 3V5M6.2 21H17.8C18.9201 21 19.4802 21 19.908 20.782C20.2843 20.5903 20.5903 20.2843 20.782 19.908C21 19.4802 21 18.9201 21 17.8V8.2C21 7.0799 21 6.51984 20.782 6.09202C20.5903 5.71569 20.2843 5.40973 19.908 5.21799C19.4802 5 18.9201 5 17.8 5H6.2C5.0799 5 4.51984 5 4.09202 5.21799C3.71569 5.40973 3.40973 5.71569 3.21799 6.09202C3 6.51984 3 7.07989 3 8.2V17.8C3 18.9201 3 19.4802 3.21799 19.908C3.40973 20.2843 3.71569 20.5903 4.09202 20.782C4.51984 21 5.07989 21 6.2 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="table-empty__text">داده‌ای موجود نیست</div>
+            <div class="table-empty__subtext">هیچ رکوردی برای نمایش وجود ندارد</div>
+          </div>
+        </td>
+      </tr>
+
+      <ng-container *ngIf="!rowTemplate">
+        <tr *ngFor="let item of displayedData; let i = index"
+            class="sleek-table__body-row striped"
+            [class.selected]="enableRowSelection && isRowSelected(item)">
+
+          <td *ngIf="enableRowSelection" class="sleek-table__body-cell selection-column">
+            <input type="checkbox" [checked]="isRowSelected(item)" (change)="toggleRowSelection(item)">
+          </td>
+
+          <td *ngIf="flagKey != null" style="text-align: center;" class="sleek-table__body-cell selection-column">
+            <mat-icon (click)="onFlag(item)">flag</mat-icon>
+          </td>
+
+          <td *ngFor="let column of authorizedColumns"
+              class="sleek-table__body-cell"
+              [class]="getCellAlignment(column)">
+
+            <div [attr.dir]="getCellDirection(column)">
+              <span *ngIf="isHtmlContent(column)"
+                    #dynamicContent
+                    [innerHTML]="renderHtml(column.html ?? '', item[column.key], item, column, i)">
+              </span>
+
+              <span *ngIf="!isHtmlContent(column) && !column.customTemplate">
+                {{ item[column.key] }}
+              </span>
+
+              <ng-container *ngIf="column.customTemplate && !isHtmlContent(column)">
+                <ng-container
+                  *ngTemplateOutlet="column.customTemplate; context: {
+                    $implicit: item[column.key],
+                    row: item,
+                    column: column,
+                    index: i
+                  }">
+                </ng-container>
+              </ng-container>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+
+      <ng-container *ngIf="rowTemplate">
+        <ng-container *ngFor="let item of displayedData; let i = index">
+          <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: item, index: i }"></ng-container>
+        </ng-container>
+      </ng-container>
+    </tbody>
+  </table>
+
+  <div class="table-load-more" *ngIf="hasMoreData && !loading && displayedData.length > itemsPerPage">
+    <div class="table-load-more__container">
+      <button class="table-load-more__btn"
+              (click)="onLoadMore()"
+              [disabled]="loadingMore">
+        <span class="table-load-more__text">
+          {{ loadingMore ? 'در حال بارگذاری...' : 'بارگذاری بیشتر' }}
+        </span>
+        <span class="table-load-more__icon" *ngIf="!loadingMore">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="table-load-more__spinner" *ngIf="loadingMore">
+          <div class="table-loading__spinner"></div>
+        </span>
+      </button>
+      <div class="table-load-more__info" *ngIf="displayedData.length > 0">
+        نمایش {{ displayedData.length }} رکورد
+      </div>
+    </div>
+  </div>
+
+  <div class="table-initial-loading" *ngIf="loading && displayedData.length === 0">
+    <div class="table-loading__content">
+      <div class="table-loading__spinner"></div>
+      <div class="table-loading__text">در حال بارگذاری داده‌ها...</div>
+    </div>
+  </div>
+</div>

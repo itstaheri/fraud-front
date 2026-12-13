@@ -1,0 +1,106 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    <mat-icon style="vertical-align: middle;">swap_horiz</mat-icon>
+    انتقال گروهی
+  </h5>
+
+
+</div>
+
+<div class="modal-body">
+
+  <div class="import-container">
+
+    <form
+      [formGroup]="batchUploadForm"
+      (ngSubmit)="import()">
+
+      <div class="file-upload-wrapper">
+
+        <input
+          type="file"
+          id="bulkChangeTypeFileUpload"
+          class="file-upload-input"
+          (change)="handleFileInput($event)"
+          accept=".csv,.xlsx,.xls" />
+
+        <label
+          for="bulkChangeTypeFileUpload"
+          class="file-upload-label">
+
+          <mat-icon class="file-icon">
+            cloud_upload
+          </mat-icon>
+
+          <div class="file-upload-text">
+            فایل را
+            <span>انتخاب</span>
+            کنید
+          </div>
+
+          <small class="d-block text-muted mt-1">
+            فرمت مورد پذیرش:  Excel
+            <span *ngIf="maxExcelRows">
+              (حداکثر {{ maxExcelRows }} ردیف)
+            </span>
+          </small>
+
+          <button
+            type="button"
+            class="sample-download-button mt-3"
+            (click)="downloadSample($event)">
+            دانلود فایل نمونه
+          </button>
+
+          <div *ngIf="selectedFileName" class="mt-3">
+            <span class="text-success fw-bold">
+              <mat-icon
+                style="vertical-align: middle; font-size: 18px;">
+                check_circle
+              </mat-icon>
+
+              {{ selectedFileName }}
+            </span>
+          </div>
+
+        </label>
+
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-12 d-flex justify-content-end gap-2">
+
+          <button
+            type="button"
+            class="btn-custom btn-custom-secondary"
+            (click)="activeModal.dismiss()"
+            [disabled]="submitting">
+
+            <mat-icon>close</mat-icon>
+            انصراف
+          </button>
+
+          <button
+            type="submit"
+            class="btn-custom btn-custom-primary"
+            [disabled]="batchUploadForm.invalid || submitting">
+
+            <mat-icon>
+              {{ submitting ? 'hourglass_top' : 'save_alt' }}
+            </mat-icon>
+
+            {{
+              submitting
+                ? 'در حال پردازش...'
+                : 'شروع انتقال گروهی'
+            }}
+          </button>
+
+        </div>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

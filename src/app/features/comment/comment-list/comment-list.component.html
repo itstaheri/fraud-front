@@ -1,0 +1,129 @@
+
+
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>{{title}}</label> 
+</div>
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12" >
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+           <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شماره پذیرنده</label>
+         <div class="form-group">
+        <app-multi-select-dropdown
+          [options]="acqs"
+          [formControl]="cardAcqIDControl"
+          placeholder="انتخاب کنید"
+          [searchable]="true"
+          [showSelectAll]="false"
+          [mode]="'single'"
+          (searchChange)="onAcqsSearchChange($event)"
+          (selectionChange)="onAcqsSelect($event)"
+
+
+        ></app-multi-select-dropdown>
+      </div>
+      </div>
+           <div class="col-md-3 col-sm-12">
+    <label class="custom-label">مقدار موجودیت (پایانه ، پذیرنده ...)</label>
+    <div class="form-group">
+    <!-- <app-multi-select-dropdown
+     [options]="terminals"
+     [formControl]="terminalIdcontrol"
+     placeholder="انتخاب کنید"
+     [searchable]="true"
+     [showSelectAll]="false"
+     [mode]="'single'"
+     (searchChange)="onTerminalSearchChange($event)"
+    ></app-multi-select-dropdown> -->
+
+            <input formControlName="targetValue" class="textbox" type="number" placeholder="جستجو بر اساس مقدار موجودیت..." />
+
+   </div>
+   </div>
+       <div class="col-md-3 col-sm-12">
+    <label class="custom-label">فرآیند های بازرسی رفتار مشکوک</label>
+    <div class="form-group">
+    <app-multi-select-dropdown
+     [options]="behaviorInspectionWorkflows"
+     [formControl]="behaviorInspectionWorkflowIdControl"
+     placeholder="انتخاب کنید"
+     [searchable]="true"
+     [showSelectAll]="false"
+     [mode]="'single'"
+    ></app-multi-select-dropdown>
+   </div>
+   </div>
+ <div class="col-md-3 col-sm-12">
+    <label class="custom-label">وضعیت</label>
+    <div class="form-group">
+    <app-multi-select-dropdown
+     [options]="statusList"
+     [formControl]="targetStatusControl"
+     placeholder="انتخاب کنید"
+     [searchable]="true"
+     [showSelectAll]="false"
+     [mode]="'single'"
+    ></app-multi-select-dropdown>
+   </div>
+   </div>
+    <div class="col-md-3 col-sm-12">
+        <label class="custom-label">شماره رهگیری</label>
+        <input formControlName="correlationId" class="textbox" type="number" placeholder="جستجو بر اساس شماره رهگیری..." />
+      </div>
+    <!-- <div class="col-md-3 col-sm-12">
+   <div class="form-group" style="margin-top: 30px;">
+    <input 
+     type="checkbox" 
+     id="isFlag" 
+     formControlName="isFlag" 
+     class="custom-checkbox"
+    >
+    <label for="isFlag" class="custom-label-checkbox">فقط نمایش نشان شده‌ها</label>
+   </div>
+  </div> -->
+    
+   
+            <div class="col-md-12 col-sm-12">
+
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableHorizontalScroll]="true"
+  [ReportExport]="reportExport"
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  >
+</app-sleek-table>
+
+</div>
+
+

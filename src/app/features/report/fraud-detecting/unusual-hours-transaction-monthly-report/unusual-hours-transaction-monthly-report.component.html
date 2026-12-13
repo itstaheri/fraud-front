@@ -1,0 +1,155 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label> 
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تاریخ</label>
+          <app-persian-datetime-picker
+             [formControl]="dateControl"
+            [JustYearMonth]="true"
+            placeholder="انتخاب سال و ماه">
+          </app-persian-datetime-picker>
+        </div>
+
+      
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پذیرنده</label>
+          <div class="form-group"> 
+            <app-multi-select-dropdown
+              [options]="acqs"
+              [formControl]="cardAcqIDControl"
+              placeholder="جستجو و انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+              (searchChange)="onAcqsSearchChange($event)"
+              (selectionChange)="onAcqsSelect($event)"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پایانه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="terminals"
+              [formControl]="terminalIDControl"
+              placeholder="جستجو و انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+              (searchChange)="onTerminalSearchChange($event)"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد/شناسه ملی/کد فراگیر</label>
+          <input formControlName="nationalCode" class="textbox" type="text" />
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تعداد تراکنش</label>
+          <input formControlName="transactionCount" class="textbox" type="number" placeholder="بزرگتر مساوی" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">درصد پایانه</label>
+          <input formControlName="terminal_Percent" class="textbox" type="number" placeholder="بزرگتر مساوی" />
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع پایانه</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="termTypes"
+              [formControl]="termTypeCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">صنف</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="shaparakMCCs"
+              [formControl]="parentShaparakMCCCodeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">استان</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="provinces"
+              [formControl]="provincePKControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              (selectionChange)="getCities($event)"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شهر</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="cities"
+              [formControl]="cityPKControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="true"
+              [mode]="'multiple'"
+            ></app-multi-select-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-12 col-sm-12 ">
+          <button class="btn-custom btn-custom-primary" type="button" (click)="search()" [disabled]="!dateControl.value || !fraudSuspiciousTypeKeyControl.value || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            جستجو
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section mt-4">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [loading]="loading"
+     [enableRowSelection]="true"
+    [hasMoreData]="hasMoreData"
+    [showFinancialReportButton]="true"
+              [financialExportBaseField]="'terminalID'"
+              [behaviorInspectionBaseField]="'terminalID'"
+                    [featureArgumentTypeId]="featureArgumentType"
+[flagKey]="'terminalID'"
+[ReportTypeId]="ReportTypeId"
+      [amlCode]="amlCode"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)"
+    (rowClick)="onRowClick($event)">
+  </app-sleek-table>
+</div>

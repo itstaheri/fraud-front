@@ -1,0 +1,41 @@
+ <ng-container *ngFor="let menu of menus; let i = index">
+      
+      <a *ngIf="!hasChildren(menu)"
+         mat-list-item 
+         [routerLink]="menu.path || '/'" 
+         routerLinkActive="active-item" 
+         class="menu-item modern-item"
+         [class.child-item]="level > 0">
+        <div class="menu-item-content" [style.padding-right.px]="level * 16 + 16">
+          <div class="icon-wrapper">
+            <mat-icon>{{menu.icon || 'circle'}}</mat-icon>
+          </div>
+          <span>{{menu.name}}</span>
+          <div class="active-dot"></div>
+        </div>
+      </a>
+
+      <div *ngIf="hasChildren(menu)" 
+           class="menu-with-children">
+        <div class="menu-parent-item menu-item modern-item"
+             (click)="toggleChildren(menu)">
+          <div class="menu-item-content" [style.padding-right.px]="level * 16 + 16">
+            <div class="icon-wrapper">
+              <mat-icon>{{menu.icon || 'folder'}}</mat-icon>
+            </div>
+            <span>{{menu.name}}</span>
+            <mat-icon class="expand-icon">
+              {{menu.expanded ? 'expand_less' : 'expand_more'}}
+            </mat-icon>
+          </div>
+        </div>
+        
+        <!-- زیرمنوها (ریکرسیو) -->
+        <div class="menu-children" [class.expanded]="menu.expanded">
+          <app-recursive-menu 
+            [menus]="menu.children!" 
+            [level]="level + 1">
+          </app-recursive-menu>
+        </div>
+      </div>
+    </ng-container>

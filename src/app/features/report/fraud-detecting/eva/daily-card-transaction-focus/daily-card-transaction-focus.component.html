@@ -1,0 +1,59 @@
+
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+<label>شناسایی تمرکز تراکنش های روزانه یک کارت</label> 
+</div>
+<div class="custom-form">
+  <div class="form-group">
+  <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">از تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="fromDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+      <div class="col-md-3 col-sm-12">
+        <label class="custom-label">تا تاریخ</label>
+        <app-persian-datetime-picker
+          [formControl]="toDateControl"
+          [disableTime]="true"
+          placeholder="فقط تاریخ را انتخاب کنید">
+        </app-persian-datetime-picker>
+      </div>
+
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">تعداد کل تراکنش کاربر</label>
+        <input formControlName="recordCount" class="textbox" type="number" placeholder="بزرگتر مساوی">
+      </div>
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">تعداد تراکنش کارت روی یک کاربر</label>
+        <input  formControlName="pANCount" class="textbox" type="number" placeholder="بزرگتر مساوی">
+      </div>
+      <div class="col-md-2 col-sm-12">
+        <label class="custom-label">درصد بزرگتر مساوی</label>
+        <input  formControlName="percent" class="textbox" type="number" placeholder="بزرگتر مساوی">
+      </div>
+
+      <div class="col-md-3 col-sm-12">
+        <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+          جستجو
+        </button>
+      </div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+  [columns]="columns"
+  [data]="report"
+  [enableHorizontalScroll]="true"
+  (loadMore)="onLoadMore()"
+  (sortChange)="onSortChange($event)"
+  (rowClick)="onRowClick($event)">
+</app-sleek-table>
+</div>

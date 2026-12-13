@@ -1,0 +1,136 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">از تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="fromDateControl"
+            [JustYearMonth]="false"
+                        [disableTime]="true"
+
+            placeholder="انتخاب تاریخ شروع">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تا تاریخ</label>
+          <app-persian-datetime-picker
+            [formControl]="toDateControl"
+            [JustYearMonth]="false"
+            [disableTime]="true"
+            placeholder="انتخاب تاریخ پایان">
+          </app-persian-datetime-picker>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پذیرنده</label>
+          <app-multi-select-dropdown
+            [options]="acqs"
+            [formControl]="cardAcqIDControl"
+            [searchable]="true"
+            [mode]="'single'"
+            (searchChange)="onAcqsSearchChange($event)"
+            (selectionChange)="onAcqsSelect($event)">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شماره پایانه</label>
+          <app-multi-select-dropdown
+            [options]="terminals"
+            [formControl]="terminalIDControl"
+            [searchable]="true"
+            [mode]="'single'"
+            (searchChange)="onTerminalSearchChange($event)">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">کد/شناسه ملی/ کد فراگیر</label>
+          <input formControlName="nationalCode" class="textbox" type="text" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">تعداد فاصله بین شماره پیگیری</label>
+          <input formControlName="missCount" class="textbox" type="number" />
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">نوع پایانه</label>
+          <app-multi-select-dropdown
+            [options]="termTypes"
+            [formControl]="termTypeCodeControl"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">گروه صنفی</label>
+          <app-multi-select-dropdown
+            [options]="shaparakMCCs"
+            [formControl]="parentShaparakMCCCodeControl"
+            [mode]="'single'">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">استان</label>
+          <app-multi-select-dropdown
+            [options]="provinces"
+            [formControl]="provincePKControl"
+            [searchable]="true"
+            [showSelectAll]="true"
+            (selectionChange)="getCities($event)">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-3 col-sm-12">
+          <label class="custom-label">شهر</label>
+          <app-multi-select-dropdown
+            [options]="cities"
+            [formControl]="cityPKControl"
+            [searchable]="true"
+            [showSelectAll]="true">
+          </app-multi-select-dropdown>
+        </div>
+
+        <div class="col-md-12 col-sm-12 mt-3">
+          <button
+            class="btn-custom btn-custom-primary"
+            type="button"
+            (click)="search()"
+            [disabled]="searchForm.invalid || loading">
+            {{ loading ? 'در حال جستجو...' : 'جستجو' }}
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableHorizontalScroll]="true"
+    [ReportExport]="reportExport"
+    [enableRowSelection]="true"
+    [amlCode]="amlCode"
+    [showFinancialReportButton]="true"
+    [flagKey]="'terminalID'"
+    [ReportTypeId]="ReportTypeId"
+    [featureArgumentTypeId]="featureArgumentType"
+    [financialExportBaseField]="'terminalID'"
+    [behaviorInspectionBaseField]="'terminalID'"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>

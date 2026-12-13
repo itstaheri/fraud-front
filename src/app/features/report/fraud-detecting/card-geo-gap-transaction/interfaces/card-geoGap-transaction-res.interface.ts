@@ -1,0 +1,21 @@
+export interface CardGeoGapTransactionRes {
+    date: string | null;
+  terminalID: string | null;
+  leadTerminalId: string | null;
+  cardAcqId: string | null;
+  leadCardAcqId: string | null;
+  primaryAccNo: string | null;
+  transactionInsertDateTime: string | null;
+  LeadTransactionInsertDateTime: string | null;
+  distanceInKilometer: number | null; 
+  distanceTimeMinutes: number | null; 
+  diffMinute: number | null;
+  provinceName: string | null;
+  cityName: string | null;
+  leadProvinceName: string | null;
+  leadCityName: string | null;
+  nationalCode: string | null;
+  fullName: string | null;
+  leadNationalCode: string | null;
+  leadFullName: string | null;
+}

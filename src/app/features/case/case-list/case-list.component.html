@@ -1,0 +1,74 @@
+<div class="slug">
+  <mat-icon>chevron_left</mat-icon>
+  <label>{{title}}</label>
+</div>
+
+<div class="custom-form">
+  <div class="form-group">
+    <form (submit)="search()" [formGroup]="searchForm">
+      <div class="row">
+
+        <div class="col-md-4 col-sm-12">
+          <label class="custom-label">شماره پرونده</label>
+          <input formControlName="caseNumber" class="textbox" type="text"
+                 placeholder="جستجو بر اساس شماره پرونده..." />
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <label class="custom-label">اولویت</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="priorityOptions"
+              [formControl]="priorityControl"
+              placeholder="انتخاب کنید"
+              [searchable]="true"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-sm-12">
+          <label class="custom-label">نوع مقدار موجودیت</label>
+          <div class="form-group">
+            <app-multi-select-dropdown
+              [options]="featureArgumentTypeOptions"
+              [formControl]="featureArgumentTypeControl"
+              placeholder="انتخاب کنید"
+              [searchable]="false"
+              [showSelectAll]="false"
+              [mode]="'single'">
+            </app-multi-select-dropdown>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-sm-12">
+          <button class="btn-custom btn-custom-primary" type="button" (click)="search()">
+            جستجو
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="header-actions mb-4 text-left" *ngIf="auth.hasPermissionContains('AddCaseManual')">
+  <button class="btn-custom btn-custom-primary" [routerLink]="['/case/add-manual']">
+    <mat-icon>add</mat-icon>
+    افزودن پرونده جدید
+  </button>
+</div>
+
+<div class="table-section">
+  <app-sleek-table
+    [columns]="columns"
+    [data]="report"
+    [enableRowSelection]="true"
+    [ShowStandardReportingFormat]="true"
+    [ReportExport]="reportExport"
+    [enableHorizontalScroll]="true"
+    (loadMore)="onLoadMore()"
+    (sortChange)="onSortChange($event)">
+  </app-sleek-table>
+</div>

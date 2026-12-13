@@ -1,0 +1,88 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1>داشبورد مدیریتی</h1>
+    </div>
+    <div class="header-right">
+      <div class="date-time">
+        <span class="time">{{ currentTime }}</span>
+        <span class="date">{{ currentDate }}</span>
+      </div>
+      <div class="status-indicator" title="سیستم فعال"></div>
+    </div>
+  </header>
+
+  <!-- ==================== کارت‌های گزارش فرآیند بازرسی ==================== -->
+  <div class="stats-section">
+    <h3 class="section-title">گزارش فرآیند بازرسی رفتار مشکوک</h3>
+    @if (isLoadingWorkflowReport) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>در حال بارگذاری...</p>
+      </div>
+    } @else if (workflowReportError) {
+      <div class="error-state">
+        <span class="error-icon">⚠️</span>
+        <p>خطا در دریافت گزارش</p>
+        <button (click)="loadWorkflowReport()">تلاش مجدد</button>
+      </div>
+    } @else {
+      <div class="stats-grid">
+        @for (card of workflowReportCards; track card.title) {
+          <div class="stat-card workflow-card" >
+            <div class="card-content">
+              <div class="card-info">
+                <p class="card-title">{{ card.title }}</p>
+                <span class="card-value">{{ card.value | number }}</span>
+              </div>
+              <div class="stat-icon" [style.background]="card.color + '20'">
+                <svg [attr.fill]="card.color" viewBox="0 0 24 24">
+                  <path [attr.d]="card.icon" />
+                </svg>
+              </div>
+            </div>
+           
+          </div>
+        }
+      </div>
+    }
+  </div>
+<!-- 
+  <div class="stats-section">
+    <h3 class="section-title">گزارش ورود کاربران به سیستم</h3>
+    @if (isLoadingReport) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>در حال بارگذاری...</p>
+      </div>
+    } @else if (reportError) {
+      <div class="error-state">
+        <span class="error-icon">⚠️</span>
+        <p>خطا در دریافت گزارش</p>
+        <button (click)="loadLoginReport()">تلاش مجدد</button>
+      </div>
+    } @else {
+      <div class="stats-grid">
+        @for (card of loginReportCards; track card.title) {
+          <div class="stat-card login-card">
+            <div class="card-content">
+              <div class="card-info">
+                <p class="card-title">{{ card.title }}</p>
+                <span class="card-value">{{ card.value | number }}</span>
+              </div>
+              <div class="stat-icon" [style.background]="card.color + '20'">
+                <svg [attr.fill]="card.color" viewBox="0 0 24 24">
+                  <path [attr.d]="card.icon" />
+                </svg>
+              </div>
+            </div>
+            
+          </div>
+        }
+      </div>
+    }
+  </div> -->
+
+
+
+</div>
